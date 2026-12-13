@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Asset Network Inventory | Pertamina RU II Dumai</title>
+
+    <!-- DEFAULT DARK THEME & DETEKSI ROLE ADMIN SEJAK AWAL -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("pertamina-theme");
+        var theme = saved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+
+        try {
+          var rawSess = sessionStorage.getItem("inventory_session") || localStorage.getItem("inventory_session");
+          if (rawSess) {
+            var sess = JSON.parse(rawSess);
+            if (sess && String(sess.role || "").toUpperCase() === "ADMIN") {
+              document.documentElement.classList.add("role-admin");
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- FONTS & ICONS -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <!-- LIBRARIES -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- CSS UTAMA & MODUL -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/admin-polish.css" />
+    <link rel="stylesheet" href="css/dark-futuristic.css" />
+    <link rel="stylesheet" href="css/reference-match.css" />
+    <link rel="stylesheet" href="css/theme-switch.css" />
+    <link rel="stylesheet" href="css/features.css" />
+    <link rel="stylesheet" href="css/berita-acara.css" />
+    <link rel="stylesheet" href="css/users.css" />
+    <link rel="stylesheet" href="css/admin-modern.css" />
+
+    <!-- CSS PIE CHART -->
+    <link rel="stylesheet" href="css/pie-chart.css" />
+
+    <!-- OVERRIDE TEMA & KONTRAS (WAJIB PALING AKHIR) -->
+    <link rel="stylesheet" href="css/theme-contrast-fix.css" />
+    <link rel="stylesheet" href="css/theme-final.css" />
+
+    <!-- STICKY HEADER (KHUSUS USER), ADMIN TOP BANNER & PROFIL ADMIN -->
+    <style id="sticky-header-styles">
+      /* =========================================================
+         ATUR TAMPILAN HEADER USER VS BANNER ATAS ADMIN
+         ========================================================= */
+      html.role-admin header.sticky-site-header,
+      html.role-admin .page-subhero,
+      body.is-admin header.sticky-site-header,
+      body.is-admin .page-subhero,
+      body.admin-mode header.sticky-site-header,
+      body.admin-mode .page-subhero,
+      body.has-sidebar header.sticky-site-header,
+      body.has-sidebar .page-subhero,
+      body.has-admin-sidebar header.sticky-site-header,
+      body.has-admin-sidebar .page-subhero,
+      body:has(#admin-sidebar:not([hidden])) header.sticky-site-header,
+      body:has(#admin-sidebar:not([hidden])) .page-subhero {
+        display: none !important;
+      }
+
+      html.role-admin .admin-sidebar,
+      body:has(#admin-sidebar:not([hidden])) .admin-sidebar {
+        top: 0 !important;
+      }
+
+      /* BANNER JUDUL ATAS KHUSUS ADMIN */
+      .admin-top-banner {
+        display: none;
+      }
+
+      html.role-admin .admin-top-banner,
+      body.is-admin .admin-top-banner,
+      body.admin-mode .admin-top-banner,
+      body.has-sidebar .admin-top-banner,
+      body.has-admin-sidebar .admin-top-banner,
+      body:has(#admin-sidebar:not([hidden])) .admin-top-banner {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin: 18px 0 16px;
+        padding: 18px 22px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(12, 30, 52, 0.94), rgba(8, 21, 38, 0.94));
+        border: 1px solid rgba(125, 185, 230, 0.2);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .admin-top-banner::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #006cb7 0%, #006cb7 62%, #ed1b2f 62%, #ed1b2f 82%, #a6ce39 82%, #a6ce39 100%);
+      }
+
+      .admin-top-banner-left {
+        min-width: 0;
+      }
+
+      .admin-top-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+        margin-bottom: 5px;
+      }
+
+      .admin-top-kicker .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      }
+
+      .admin-top-banner h2 {
+        margin: 0;
+        font-size: clamp(18px, 2vw, 23px);
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        color: #f3f9ff !important;
+        line-height: 1.25;
+      }
+
+      .admin-top-banner p {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        color: #9ec0da !important;
+      }
+
+      .admin-top-banner-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .admin-top-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 13px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(14, 165, 233, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.32);
+        color: #bae6fd;
+        white-space: nowrap;
+      }
+
+      .admin-top-pill.live {
+        background: rgba(22, 198, 160, 0.14);
+        border-color: rgba(22, 198, 160, 0.34);
+        color: #5eead4;
+      }
+
+      /* LIGHT MODE UNTUK ADMIN TOP BANNER */
+      html[data-theme="light"] .admin-top-banner {
+        background: linear-gradient(135deg, #ffffff, #f3f8fd) !important;
+        border-color: #cfe0ee !important;
+        box-shadow: 0 8px 22px rgba(15, 45, 75, 0.07) !important;
+      }
+
+      html[data-theme="light"] .admin-top-kicker {
+        color: #0284c7;
+      }
+
+      html[data-theme="light"] .admin-top-banner h2 {
+        color: #0d2b45 !important;
+      }
+
+      html[data-theme="light"] .admin-top-banner p {
+        color: #4d6e8a !important;
+      }
+
+      html[data-theme="light"] .admin-top-pill {
+        background: #eaf4fc;
+        border-color: #bfd9ee;
+        color: #0369a1;
+      }
+
+      html[data-theme="light"] .admin-top-pill.live {
+        background: #dcfce7;
+        border-color: #86efac;
+        color: #15803d;
+      }
+
+      /* =========================================================
+         STICKY HEADER UNTUK HALAMAN USER
+         ========================================================= */
+      header.sticky-site-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 950 !important;
+        width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: rgba(7, 22, 39, 0.88) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(125, 185, 230, 0.16);
+        transition:
+          background 0.25s ease,
+          box-shadow 0.25s ease,
+          border-color 0.25s ease;
+      }
+
+      header.sticky-site-header.is-scrolled {
+        background: rgba(5, 17, 31, 0.96) !important;
+        border-bottom-color: rgba(56, 189, 248, 0.28);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+      }
+
+      header.sticky-site-header .stripe {
+        display: block;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #006cb7 0%, #006cb7 62%, #ed1b2f 62%, #ed1b2f 82%, #a6ce39 82%, #a6ce39 100%) !important;
+      }
+
+      header.sticky-site-header .header-inner {
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      header.sticky-site-header .head-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0 !important;
+      }
+
+      header.sticky-site-header .org {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(16, 36, 58, 0.85);
+        border: 1px solid rgba(140, 195, 235, 0.24);
+        color: #f2f8ff !important;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        transition:
+          border-color 0.2s ease,
+          background 0.2s ease;
+      }
+
+      header.sticky-site-header .org:hover {
+        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(20, 45, 72, 0.95);
+      }
+
+      header.sticky-site-header .org-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+        flex: 0 0 8px;
+      }
+
+      header.sticky-site-header .header-nav-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+      }
+
+      header.sticky-site-header nav#tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 16px;
+        background: rgba(4, 13, 24, 0.78) !important;
+        border: 1px solid rgba(130, 190, 235, 0.16);
+      }
+
+      header.sticky-site-header nav#tabs button {
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent !important;
+        color: #dcebf8 !important;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          transform 0.15s ease;
+      }
+
+      header.sticky-site-header nav#tabs button:hover:not(.active) {
+        background: rgba(255, 255, 255, 0.08) !important;
+        color: #ffffff !important;
+      }
+
+      header.sticky-site-header nav#tabs button.active {
+        background: #ffffff !important;
+        color: #081c30 !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      }
+
+      header.sticky-site-header .top-profile {
+        position: relative;
+      }
+
+      header.sticky-site-header .top-profile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 14px;
+        background: rgba(16, 36, 58, 0.85) !important;
+        border: 1px solid rgba(140, 195, 235, 0.24) !important;
+        color: #e6f3ff !important;
+        font-size: 14px;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      header.sticky-site-header .top-profile-toggle:hover {
+        background: rgba(22, 49, 78, 0.95) !important;
+        border-color: rgba(56, 189, 248, 0.45) !important;
+      }
+
+      header.sticky-site-header .top-profile-toggle .bi-chevron-down {
+        font-size: 11px;
+        transition: transform 0.2s ease;
+      }
+
+      header.sticky-site-header .top-profile-toggle[aria-expanded="true"] .bi-chevron-down {
+        transform: rotate(180deg);
+      }
+
+      header.sticky-site-header .top-profile-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        z-index: 1050;
+        min-width: 220px;
+      }
+
+      .page-subhero {
+        padding-top: 20px;
+        padding-bottom: 6px;
+      }
+
+      .page-subhero h1#title {
+        margin: 0;
+        font-size: clamp(20px, 2.3vw, 27px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #f3f9ff;
+      }
+
+      .page-subhero p {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: #9ec0da;
+      }
+
+      /* LIGHT MODE UNTUK STICKY HEADER USER */
+      html[data-theme="light"] header.sticky-site-header {
+        background: rgba(255, 255, 255, 0.9) !important;
+        border-bottom-color: #d3e3f0;
+      }
+
+      html[data-theme="light"] header.sticky-site-header.is-scrolled {
+        background: rgba(255, 255, 255, 0.98) !important;
+        box-shadow: 0 10px 26px rgba(15, 45, 75, 0.1);
+      }
+
+      html[data-theme="light"] header.sticky-site-header .org {
+        background: #f1f7fc;
+        border-color: #c6dbee;
+        color: #103250 !important;
+      }
+
+      html[data-theme="light"] header.sticky-site-header .org-dot {
+        background: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+      }
+
+      html[data-theme="light"] header.sticky-site-header nav#tabs {
+        background: #eaf2f9 !important;
+        border-color: #cfe0ee;
+      }
+
+      html[data-theme="light"] header.sticky-site-header nav#tabs button {
+        color: #284b68 !important;
+      }
+
+      html[data-theme="light"] header.sticky-site-header nav#tabs button:hover:not(.active) {
+        background: rgba(2, 132, 199, 0.1) !important;
+        color: #0b2944 !important;
+      }
+
+      html[data-theme="light"] header.sticky-site-header nav#tabs button.active {
+        background: #0b3963 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(11, 57, 99, 0.25);
+      }
+
+      html[data-theme="light"] header.sticky-site-header .top-profile-toggle {
+        background: #f1f7fc !important;
+        border-color: #c6dbee !important;
+        color: #103250 !important;
+      }
+
+      html[data-theme="light"] .page-subhero h1#title {
+        color: #0d2b45;
+      }
+
+      html[data-theme="light"] .page-subhero p {
+        color: #4d6e8a;
+      }
+
+      @media (max-width: 980px) {
+        header.sticky-site-header .head-top {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        header.sticky-site-header .org {
+          font-size: 10.5px;
+          padding: 8px 14px;
+        }
+
+        header.sticky-site-header .header-nav-group {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        header.sticky-site-header nav#tabs {
+          flex: 1;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+
+        header.sticky-site-header nav#tabs::-webkit-scrollbar {
+          display: none;
+        }
+
+        header.sticky-site-header nav#tabs button {
+          padding: 8px 12px;
+          font-size: 12px;
+        }
+      }
+
+      /* =========================================================
+         PROFIL ADMIN SIDEBAR
+         ========================================================= */
+      .admin-sidebar .side-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 18px;
+      }
+
+      .admin-sidebar .side-brand-info {
+        min-width: 0;
+      }
+
+      .admin-sidebar .side-brand-info strong {
+        display: block;
+        color: #f3f9ff !important;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        font-size: 13px;
+      }
+
+      .admin-sidebar .side-brand-info small {
+        display: block;
+        margin-top: 4px;
+        color: #a7c8df !important;
+        font-size: 11px;
+      }
+
+      .admin-sidebar .sidebar-account {
+        position: relative;
+        margin: 14px 0 12px;
+      }
+
+      .admin-sidebar .profile-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(170, 210, 240, 0.2);
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .admin-sidebar .profile-avatar {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #1594d7, #075c9b);
+        color: #fff;
+      }
+
+      .admin-sidebar .profile-summary {
+        min-width: 0;
+        flex: 1;
+        text-align: left;
+      }
+
+      .admin-sidebar .profile-summary strong {
+        display: block;
+        color: #f1f8ff !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 12px;
+      }
+
+      .admin-sidebar .profile-summary small {
+        display: block;
+        color: #86d4ff !important;
+        font-size: 10px;
+        margin-top: 4px;
+      }
+
+      .admin-sidebar .profile-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 7px);
+        z-index: 100;
+        padding: 9px;
+        border-radius: 12px;
+        background: #102d47;
+        border: 1px solid #345b79;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      }
+
+      .admin-sidebar .profile-menu[hidden] {
+        display: none !important;
+      }
+
+      .admin-sidebar .profile-email {
+        padding: 8px;
+        margin-bottom: 8px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+        color: #b8d7ec;
+        border-bottom: 1px solid #ffffff22;
+      }
+
+      .admin-sidebar .profile-menu .sidebar-theme-toggle,
+      .admin-sidebar .profile-menu #profile-logout {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        margin: 0;
+        padding: 11px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #e5f3ff;
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .admin-sidebar .profile-menu #profile-logout {
+        color: #ff9eae;
+      }
+
+      .admin-sidebar .profile-menu .sidebar-theme-toggle:hover,
+      .admin-sidebar .profile-menu #profile-logout:hover {
+        background: #ffffff17;
+      }
+
+      html[data-theme="light"] .admin-sidebar .profile-menu {
+        background: #fff;
+        border-color: #cbdde9;
+      }
+
+      html[data-theme="light"] .admin-sidebar .profile-menu .profile-email,
+      html[data-theme="light"] .admin-sidebar .profile-menu .sidebar-theme-toggle {
+        color: #173b59;
+      }
+
+      html[data-theme="light"] .admin-sidebar .profile-menu #profile-logout {
+        color: #ad2840;
+      }
+
+      @media (max-width: 950px) {
+        .admin-sidebar .sidebar-account {
+          max-width: 360px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ==========================================
+         STICKY HEADER (KHUSUS USER — HILANG OTOMATIS DI ADMIN)
+    ========================================== -->
+    <header class="sticky-site-header" id="sticky-site-header">
+      <div class="stripe"></div>
+
+      <div class="wrap header-inner">
+        <div class="head-top">
+          <span class="org">
+            <span class="org-dot" aria-hidden="true"></span>
+            PT PERTAMINA PATRA NIAGA • REFINERY UNIT II DUMAI
+          </span>
+
+          <div class="header-nav-group">
+            <nav id="tabs" aria-label="Navigasi Utama">
+              <button data-type="dashboard" class="active">Dashboard Utama</button>
+              <button data-type="switch">Switch</button>
+              <button data-type="ap">Access Point (AP)</button>
+              <button data-type="rack">Indoor Rack</button>
+            </nav>
+
+            <!-- PROFIL USER -->
+            <div class="top-profile" id="top-profile">
+              <button type="button" id="top-profile-toggle" class="top-profile-toggle" aria-expanded="false" aria-controls="top-profile-menu" title="Menu Akun">
+                <i class="bi bi-person"></i>
+                <i class="bi bi-chevron-down"></i>
+              </button>
+
+              <div class="top-profile-menu" id="top-profile-menu" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- JUDUL HALAMAN AKTIF (KHUSUS USER) -->
+    <div class="wrap page-subhero">
+      <h1 id="title">Dashboard Utama • Monitoring Infrastruktur Jaringan</h1>
+      <p>Inventaris perangkat jaringan • Terintegrasi Google Sheets</p>
+    </div>
+
+    <main class="wrap">
+      <!-- ==========================================
+             SIDEBAR ADMIN
+        ========================================== -->
+      <aside id="admin-sidebar" class="admin-sidebar" hidden>
+        <div class="side-brand">
+          <span class="side-mark">RU II</span>
+
+          <div class="side-brand-info">
+            <strong>INVENTORY</strong>
+            <small>Admin Control Center</small>
+          </div>
+        </div>
+
+        <!-- PROFIL ADMIN -->
+        <div class="sidebar-account">
+          <button id="profile-toggle" type="button" class="profile-toggle" aria-expanded="false" aria-controls="profile-menu">
+            <span class="profile-avatar">
+              <i class="bi bi-person-fill"></i>
+            </span>
+
+            <span class="profile-summary">
+              <strong id="profile-name">Admin</strong>
+              <small id="profile-role">ADMIN</small>
+            </span>
+
+            <i class="bi bi-chevron-down"></i>
+          </button>
+
+          <!-- DROPDOWN PROFIL -->
+          <div class="profile-menu" id="profile-menu" hidden>
+            <div id="profile-email" class="profile-email"></div>
+
+            <button id="sidebar-theme-toggle" class="sidebar-theme-toggle" type="button">
+              <i class="bi bi-sun"></i>
+              <span>Mode Terang</span>
+            </button>
+
+            <button type="button" id="profile-logout">
+              <i class="bi bi-box-arrow-right"></i>
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- MENU UTAMA -->
+        <div class="side-caption">MENU UTAMA</div>
+
+        <nav id="side-menu" class="side-menu" aria-label="Navigasi Admin">
+          <button type="button" data-go="dashboard">
+            <i class="bi bi-grid-1x2"></i>
+            Dashboard Utama
+          </button>
+
+          <button type="button" data-go="switch">
+            <i class="bi bi-hdd-network"></i>
+            Switch
+          </button>
+
+          <button type="button" data-go="ap">
+            <i class="bi bi-wifi"></i>
+            Access Point
+          </button>
+
+          <button type="button" data-go="rack">
+            <i class="bi bi-server"></i>
+            Indoor Rack
+          </button>
+
+          <button type="button" data-go="installation">
+            <i class="bi bi-sliders2-vertical"></i>
+            Progres Pemasangan
+          </button>
+
+          <button type="button" data-go="ba">
+            <i class="bi bi-file-earmark-richtext"></i>
+            Berita Acara
+          </button>
+
+          <button type="button" data-go="users">
+            <i class="bi bi-people"></i>
+            Kelola Pengguna
+          </button>
+
+          <button type="button" data-go="warehouse">
+            <i class="bi bi-box-seam"></i>
+            Manajemen Gudang
+          </button>
+
+          <button type="button" data-go="analytics">
+            <i class="bi bi-bar-chart"></i>
+            Analitik Bulanan
+          </button>
+
+          <button type="button" data-go="backups">
+            <i class="bi bi-cloud-arrow-down"></i>
+            Backup Data
+          </button>
+        </nav>
+
+        <div class="side-foot">
+          PT Pertamina Patra Niaga<br />
+          Refinery Unit II Dumai
+        </div>
+      </aside>
+
+      <!-- ==========================================
+             HEADER ATAS KHUSUS ADMIN (RAPI & SEJAJAR)
+        ========================================== -->
+      <section class="admin-top-banner" id="admin-top-banner" aria-label="Header Monitoring Admin">
+        <div class="admin-top-banner-left">
+          <div class="admin-top-kicker">
+            <span class="dot" aria-hidden="true"></span>
+            PT PERTAMINA PATRA NIAGA • REFINERY UNIT II DUMAI
+          </div>
+          <h2>Daftar Monitoring Infrastruktur Jaringan</h2>
+          <p>Pusat pemantauan &amp; pengelolaan inventaris perangkat jaringan • Terintegrasi Google Sheets</p>
+        </div>
+
+        <div class="admin-top-banner-right">
+          <span class="admin-top-pill" id="admin-active-section">
+            <i class="bi bi-grid-1x2"></i>
+            <span>Dashboard Utama</span>
+          </span>
+          <span class="admin-top-pill live">
+            <i class="bi bi-shield-check"></i>
+            <span>Admin Control</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- ==========================================
+             DASHBOARD UTAMA
+        ========================================== -->
+      <section class="card" id="dashboard-panel" hidden>
+        <div class="role-label" id="role-label">DASHBOARD USER • MONITORING</div>
+        <div class="role-dashboard-label" id="role-dashboard-label" hidden>Dashboard Pengguna</div>
+
+        <h2>Dashboard Utama • Monitoring Infrastruktur Jaringan</h2>
+        <p>Ringkasan status perangkat dan inventaris seluruh unit • Terintegrasi Google Sheets</p>
+
+        <!-- KARTU STATISTIK -->
+        <div class="dashboard-cards" id="dashboard-cards"></div>
+
+        <!-- PROGRES & PERSENTASE PEMASANGAN -->
+        <div id="installation-progress-panel" class="install-progress-panel"></div>
+
+        <!-- ==========================================
+                 DISTRIBUSI & KONDISI
+            ========================================== -->
+        <div class="overview-grid">
+          <!-- PIE CHART INTERAKTIF -->
+          <div class="distribution-panel">
+            <h3>Distribusi Perangkat Jaringan</h3>
+
+            <div class="distribution-content">
+              <div class="donut interactive-pie-container" id="distribution-donut" role="group" aria-label="Distribusi perangkat jaringan"></div>
+              <div id="distribution-legend" class="distribution-legend"></div>
+            </div>
+
+            <p id="pie-detail" class="pie-detail" aria-live="polite">Klik salah satu bagian diagram untuk melihat rincian.</p>
+          </div>
+
+          <!-- RINGKASAN KONDISI -->
+          <div class="condition-panel">
+            <h3>Ringkasan Kondisi</h3>
+            <div id="condition-summary"></div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+                 TABEL RINGKASAN
+            ========================================== -->
+        <div class="overview-table-panel">
+          <div class="overview-table-head">
+            <div>
+              <h3>Ringkasan Status Perangkat Terkini</h3>
+              <p>Data aktual dari ketiga tab Google Sheets</p>
+            </div>
+
+            <button id="overview-refresh" type="button">↻ Refresh</button>
+          </div>
+
+          <div class="overview-controls">
+            <input type="search" id="overview-search" placeholder="Cari perangkat atau lokasi..." />
+
+            <select id="overview-filter">
+              <option value="all">Semua Kategori</option>
+              <option value="switch">Switch</option>
+              <option value="ap">Access Point</option>
+              <option value="rack">Indoor Rack</option>
+            </select>
+          </div>
+
+          <div class="overview-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID PERANGKAT</th>
+                  <th>KATEGORI</th>
+                  <th>NAMA PERANGKAT / MEREK</th>
+                  <th>LOKASI / RUANGAN</th>
+                  <th>PORT / UKURAN</th>
+                  <th>KONDISI</th>
+                  <th data-col="install">STATUS PEMASANGAN</th>
+                </tr>
+              </thead>
+
+              <tbody id="overview-body"></tbody>
+            </table>
+          </div>
+
+          <div class="overview-pagination">
+            <span id="overview-info"> 0 data </span>
+
+            <div>
+              <button id="overview-prev" type="button">‹</button>
+              <span id="overview-page"> 1 / 1 </span>
+              <button id="overview-next" type="button">›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+             MENU SIDEBAR: PENGATURAN PROGRES PEMASANGAN
+        ========================================== -->
+      <section class="card feature-panel" id="installation-panel" hidden>
+        <div class="install-page-head">
+          <div>
+            <span class="ba-kicker">
+              <i class="bi bi-sliders2-vertical"></i>
+              KONTROL PEMASANGAN • 3 SHEET AKTIF
+            </span>
+            <h2>Pengaturan Progres Pemasangan Perangkat</h2>
+            <p>Data diambil dari sheet <strong>Switch</strong>, <strong>Access Point</strong>, dan <strong>Indoor Rack</strong>. Atur jumlah terpasang atau tambah rencana perangkat lagi untuk menghitung persentase secara langsung.</p>
+          </div>
+          <button type="button" id="install-page-refresh" class="ba-small-btn"><i class="bi bi-arrow-clockwise"></i> Muat Ulang Data</button>
+        </div>
+
+        <div id="installation-manager-body"></div>
+      </section>
+
+      <!-- ==========================================
+             STATISTIK PERANGKAT
+        ========================================== -->
+      <div class="stats" id="stats-panel">
+        <article>
+          <small id="total-label"> TOTAL SWITCH </small>
+          <strong id="total">0</strong>
+          <span id="sheet-info"> Tab: Switch (Baris 6+) </span>
+        </article>
+
+        <article>
+          <small>KONDISI BAGUS</small>
+          <strong class="blue" id="bagus"> 0 </strong>
+          <span id="bagus-pct"> 0% dari total </span>
+          <div class="meter">
+            <b id="fill-bagus"></b>
+          </div>
+        </article>
+
+        <article>
+          <small>KONDISI RUSAK</small>
+          <strong class="red" id="rusak"> 0 </strong>
+          <span id="rusak-pct"> 0% dari total </span>
+          <div class="meter">
+            <b id="fill-rusak"></b>
+          </div>
+        </article>
+      </div>
+
+      <!-- STATUS KONEKSI -->
+      <div id="connection" class="notice">Memeriksa koneksi...</div>
+
+      <!-- ==========================================
+             FORM INVENTARIS
+        ========================================== -->
+      <section class="card" id="form-card">
+        <h2 id="form-title">Input data Switch baru</h2>
+        <p id="form-desc">Data masuk ke tab Switch</p>
+
+        <div id="edit-banner" class="edit-banner" hidden>
+          <span id="edit-label"></span>
+          <button id="cancel-edit" type="button">Batal Edit</button>
+        </div>
+
+        <form id="asset-form">
+          <div class="fields" id="fields"></div>
+          <button type="submit" id="submit" class="submit">Simpan ke Google Sheet</button>
+        </form>
+      </section>
+
+      <!-- ==========================================
+             TABEL INVENTARIS
+        ========================================== -->
+      <section class="card" id="inventory-table-panel">
+        <div class="row-head">
+          <div>
+            <h2 id="table-title">Rekap data Switch tersimpan</h2>
+            <p>Baris biru untuk BAGUS dan merah untuk RUSAK</p>
+          </div>
+
+          <div class="buttons">
+            <button id="export" type="button">Export PDF</button>
+            <button id="refresh" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Cari data pada tab aktif..." />
+
+          <div id="filters">
+            <button data-filter="ALL" class="active">Semua</button>
+            <button data-filter="BAGUS">BAGUS</button>
+            <button data-filter="RUSAK">RUSAK</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination-bar">
+          <div class="page-size">
+            <label for="page-size"> Tampilkan </label>
+
+            <select id="page-size" aria-label="Jumlah baris per halaman">
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+
+            <span>baris</span>
+          </div>
+
+          <span id="page-info" class="page-info" aria-live="polite"> 0 data </span>
+
+          <div class="page-actions">
+            <button type="button" id="page-prev" aria-label="Halaman sebelumnya">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <span id="page-current"> 1 / 1 </span>
+
+            <button type="button" id="page-next" aria-label="Halaman berikutnya">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+             BERITA ACARA
+        ========================================== -->
+      <section class="card ba-panel" id="extra-panel" hidden>
+        <div class="ba-heading">
+          <div>
+            <span class="ba-kicker">
+              <i class="bi bi-file-earmark-richtext"></i>
+              DOKUMENTASI PENARIKAN
+            </span>
+
+            <h2>Berita Acara Multi-Perangkat</h2>
+            <p>Pilih perangkat dari Switch, Access Point, dan Indoor Rack. Tambahkan satu foto untuk setiap perangkat, lalu gabungkan menjadi satu PDF.</p>
+          </div>
+
+          <span class="ba-local">
+            <i class="bi bi-shield-check"></i>
+            Foto hanya masuk PDF
+          </span>
+        </div>
+
+        <div class="ba-steps">
+          <span>1. Pilih perangkat</span>
+          <span>2. Unggah foto</span>
+          <span>3. Unduh PDF</span>
+        </div>
+
+        <div class="ba-layout">
+          <!-- PILIH PERANGKAT -->
+          <div class="ba-picker">
+            <div class="ba-section-title">
+              <strong>Daftar Perangkat</strong>
+
+              <button type="button" id="ba-load" class="ba-small-btn">
+                <i class="bi bi-arrow-clockwise"></i>
+                Muat ulang
+              </button>
+            </div>
+
+            <div class="ba-picker-controls">
+              <select id="ba-type" aria-label="Filter jenis perangkat">
+                <option value="all">Semua jenis</option>
+                <option value="switch">Switch</option>
+                <option value="ap">Access Point</option>
+                <option value="rack">Indoor Rack</option>
+              </select>
+
+              <input id="ba-search" type="search" placeholder="Cari perangkat / lokasi..." />
+            </div>
+
+            <div id="ba-load-status" class="ba-load-status" role="status">Memuat daftar perangkat...</div>
+            <div id="ba-items" class="ba-items"></div>
+
+            <div class="ba-picker-foot">
+              <span id="ba-available"> 0 perangkat </span>
+              <span>
+                Dipilih:
+                <strong id="ba-count">0</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- PERANGKAT TERPILIH -->
+          <div class="ba-selection">
+            <div class="ba-section-title">
+              <strong> Perangkat Terpilih & Foto </strong>
+              <button type="button" id="ba-clear" class="ba-small-btn">Kosongkan</button>
+            </div>
+
+            <div id="ba-selected" class="ba-selected">
+              <div class="ba-empty">Belum ada perangkat dipilih.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFORMASI BERITA ACARA -->
+        <div class="ba-meta">
+          <label>
+            Nomor Berita Acara
+            <input id="ba-number" type="text" maxlength="100" placeholder="Contoh: BA/ICT/RU2/001" required />
+          </label>
+
+          <label>
+            Tanggal Penarikan
+            <input id="ba-date" type="date" required />
+          </label>
+
+          <label>
+            Lokasi Kegiatan
+            <input id="ba-location" type="text" maxlength="160" placeholder="Contoh: Area Kilang Dumai" required />
+          </label>
+
+          <label>
+            Petugas / PIC
+            <input id="ba-pic" type="text" maxlength="120" placeholder="Nama petugas" required />
+          </label>
+
+          <label class="ba-notes">
+            Keterangan Kegiatan
+            <textarea id="ba-notes" rows="3" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea>
+          </label>
+        </div>
+
+        <div class="ba-footer">
+          <span> JPG, PNG, atau WebP. Maks. 5 MB/foto. Foto tidak dikirim ke server dan tidak disimpan di Google Drive. </span>
+
+          <button type="button" id="make-ba" class="submit">
+            <i class="bi bi-file-earmark-pdf"></i>
+            Buat PDF Berita Acara
+          </button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+             KELOLA PENGGUNA
+        ========================================== -->
+      <section class="card users-panel" id="users-panel" hidden>
+        <div class="users-title">
+          <div>
+            <span class="users-kicker">
+              <i class="bi bi-people-fill"></i>
+              AKSES SISTEM
+            </span>
+
+            <h2>Kelola Pengguna</h2>
+            <p>
+              Tambah akun Admin atau User dan ubah hak akses langsung dari website. Data disimpan pada tab
+              <strong>login</strong>.
+            </p>
+          </div>
+
+          <span class="users-admin-badge"> KHUSUS ADMIN </span>
+        </div>
+
+        <div class="users-layout">
+          <!-- FORM TAMBAH AKUN -->
+          <form id="users-form" class="users-form">
+            <h3>Tambah Akun Baru</h3>
+
+            <label>
+              Gmail / Email
+              <input type="email" name="email" id="new-user-email" required maxlength="254" autocomplete="off" placeholder="nama@gmail.com" />
+            </label>
+
+            <label>
+              Password Akun Baru
+              <input type="password" name="password" id="new-user-password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="Minimal 12 karakter" />
+            </label>
+
+            <label>
+              Hak Akses
+              <select name="role" id="new-user-role">
+                <option value="USER">USER • Hanya melihat</option>
+                <option value="ADMIN">ADMIN • Kelola data</option>
+              </select>
+            </label>
+
+            <button type="submit" id="users-create" class="submit">
+              <i class="bi bi-person-plus"></i>
+              Tambah Pengguna
+            </button>
+
+            <p class="users-help">Password disimpan sebagai hash, bukan teks biasa. Jangan gunakan password Gmail asli.</p>
+          </form>
+
+          <!-- DAFTAR AKUN -->
+          <div class="users-list-box">
+            <div class="users-list-title">
+              <h3>Daftar Akun</h3>
+
+              <button id="users-refresh" type="button" class="ba-small-btn">
+                <i class="bi bi-arrow-clockwise"></i>
+                Refresh
+              </button>
+            </div>
+
+            <p id="users-status" class="users-status" role="status">Pilih menu untuk memuat pengguna.</p>
+            <div class="users-list" id="users-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+             MANAJEMEN GUDANG
+        ========================================== -->
+      <section class="card feature-panel" id="warehouse-panel" hidden>
+        <h2>Manajemen Gudang Perangkat</h2>
+        <p>Catat lokasi penyimpanan dan status tindak lanjut perangkat hasil penarikan.</p>
+
+        <form id="warehouse-form" class="feature-form">
+          <label>
+            Jenis Perangkat
+            <select name="type">
+              <option value="switch">Switch</option>
+              <option value="ap">Access Point</option>
+              <option value="rack">Indoor Rack</option>
+            </select>
+          </label>
+
+          <label>
+            Nomor Baris Inventaris
+            <input name="row_number" type="number" min="5" required />
+          </label>
+
+          <label>
+            Lokasi Gudang
+            <input name="gudang" required maxlength="100" />
+          </label>
+
+          <label>
+            Rak Penyimpanan
+            <input name="rak" maxlength="100" />
+          </label>
+
+          <label>
+            Tanggal Masuk
+            <input name="tanggal" type="date" required />
+          </label>
+
+          <label>
+            Status
+            <select name="status">
+              <option>MENUNGGU PEMERIKSAAN</option>
+              <option>LAYAK DIGUNAKAN KEMBALI</option>
+              <option>PERLU PERBAIKAN</option>
+              <option>TIDAK LAYAK PAKAI</option>
+            </select>
+          </label>
+
+          <button type="submit" class="submit">Simpan Status Gudang</button>
+        </form>
+
+        <div id="warehouse-status" class="feature-status"></div>
+        <div id="warehouse-list" class="feature-list"></div>
+      </section>
+
+      <!-- ==========================================
+             ANALITIK BULANAN
+        ========================================== -->
+      <section class="card feature-panel" id="analytics-panel" hidden>
+        <h2>Statistik Penarikan Bulanan</h2>
+        <p>Analitik berdasarkan tanggal masuk gudang yang tercatat. Data tanpa tanggal belum dapat dihitung.</p>
+
+        <div id="monthly-chart" class="monthly-chart"></div>
+        <button id="analytics-refresh" type="button" class="ba-small-btn">Muat ulang grafik</button>
+      </section>
+
+      <!-- ==========================================
+             BACKUP DATABASE
+        ========================================== -->
+      <section class="card feature-panel" id="backups-panel" hidden>
+        <h2>Backup Database</h2>
+        <p>Buat salinan Spreadsheet ke Google Drive. Hanya Admin yang memiliki izin.</p>
+
+        <button id="backup-create" type="button" class="submit">Buat Backup Sekarang</button>
+        <div id="backup-status" class="feature-status"></div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer id="footer">Created by Zaky Alharits</footer>
+
+      <!-- PROFIL USER -->
+      <div class="account-bar" id="account-bar" hidden>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ganti tema gelap atau terang" title="Ganti tema">
+          <i class="bi bi-sun"></i>
+          <span>Mode Terang</span>
+        </button>
+
+        <div class="account-profile">
+          <span class="account-avatar">
+            <i class="bi bi-person-fill"></i>
+          </span>
+
+          <div class="account-identity">
+            <strong id="account-name"> Pengguna </strong>
+            <span id="account-role"> USER </span>
+          </div>
+        </div>
+
+        <button id="logout" type="button" class="account-logout">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- SINKRONISASI STICKY HEADER (USER), ADMIN TOP BANNER & PENYEMBUNYIAN HEADER (ADMIN) -->
+    <script>
+      (function () {
+        var stickyHeader = document.getElementById("sticky-site-header");
+        var adminSidebar = document.getElementById("admin-sidebar");
+        var activeSectionPill = document.getElementById("admin-active-section");
+
+        var sectionNames = {
+          dashboard: { label: "Dashboard Utama", icon: "bi-grid-1x2" },
+          switch: { label: "Data Switch", icon: "bi-hdd-network" },
+          ap: { label: "Data Access Point", icon: "bi-wifi" },
+          rack: { label: "Data Indoor Rack", icon: "bi-server" },
+          installation: { label: "Progres Pemasangan", icon: "bi-sliders2-vertical" },
+          ba: { label: "Berita Acara", icon: "bi-file-earmark-richtext" },
+          users: { label: "Kelola Pengguna", icon: "bi-people" },
+          warehouse: { label: "Manajemen Gudang", icon: "bi-box-seam" },
+          analytics: { label: "Analitik Bulanan", icon: "bi-bar-chart" },
+          backups: { label: "Backup Data", icon: "bi-cloud-arrow-down" },
+        };
+
+        function syncAdminHeaderVisibility() {
+          var isAdmin =
+            (adminSidebar && !adminSidebar.hidden) ||
+            document.body.classList.contains("is-admin") ||
+            document.body.classList.contains("admin-mode") ||
+            document.body.classList.contains("has-sidebar") ||
+            document.body.classList.contains("has-admin-sidebar");
+
+          document.documentElement.classList.toggle("role-admin", Boolean(isAdmin));
+        }
+
+        function syncScrollHeader() {
+          if (!stickyHeader) return;
+          stickyHeader.classList.toggle("is-scrolled", window.scrollY > 10);
+        }
+
+        document.querySelectorAll("#side-menu [data-go]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var info = sectionNames[btn.dataset.go];
+            if (info && activeSectionPill) {
+              activeSectionPill.innerHTML = '<i class="bi ' + info.icon + '"></i><span>' + info.label + "</span>";
+            }
+          });
+        });
+
+        if (adminSidebar && typeof MutationObserver !== "undefined") {
+          new MutationObserver(syncAdminHeaderVisibility).observe(adminSidebar, {
+            attributes: true,
+            attributeFilter: ["hidden", "style", "class"],
+          });
+        }
+
+        if (typeof MutationObserver !== "undefined") {
+          new MutationObserver(syncAdminHeaderVisibility).observe(document.body, {
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+        }
+
+        window.addEventListener("scroll", syncScrollHeader, { passive: true });
+        syncAdminHeaderVisibility();
+        syncScrollHeader();
+      })();
+    </script>
+
+    <!-- ==========================================
+         JAVASCRIPT
+    ========================================== -->
+    <script src="js/config.js"></script>
+    <script src="js/cache.js"></script>
+    <script src="js/elements.js"></script>
+    <script src="js/form.js"></script>
+    <script src="js/devices.js"></script>
+    <script src="js/table.js"></script>
+    <script src="js/pdf.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/navigation.js"></script>
+
+    <!-- PIE CHART INTERAKTIF -->
+    <script src="js/pie-chart.js"></script>
+
+    <!-- DASHBOARD -->
+    <script src="js/dashboard.js"></script>
+
+    <!-- FITUR LAIN -->
+    <script src="js/berita-acara.js"></script>
+    <script src="js/users.js"></script>
+    <script src="js/features.js"></script>
+    <script src="js/sidebar-enhancements.js"></script>
+  </body>
+</html>

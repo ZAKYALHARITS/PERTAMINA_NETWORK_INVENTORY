@@ -1,0 +1,14 @@
+/* Final contrast layer: default dark, light text. Light theme, dark text. */
+html:not([data-theme]),html[data-theme=dark]{color-scheme:dark;--theme-bg:#071827;--theme-surface:#142a42;--theme-ink:#edf7ff;--theme-muted:#abc5d9;--theme-line:#365873;--theme-field:#1c3851}
+html[data-theme=light]{color-scheme:light;--theme-bg:#eff5fb;--theme-surface:#fff;--theme-ink:#16364f;--theme-muted:#57738b;--theme-line:#cbdde9;--theme-field:#f6faff}
+html body{background:var(--theme-bg);color:var(--theme-ink)}
+html .card,html .panel,html .account-bar,html .stats article,html .overview-table-panel,html .distribution-panel,html .condition-panel,html .users-form,html .users-list-box,html .ba-picker,html .ba-selection{background:var(--theme-surface)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+html .card h2,html .card h3,html .card label,html .card strong,html .card legend,html .panel h2,html .panel h3,html .panel strong,html .account-identity strong,html .overview-table-panel td,html .users-form label,html .ba-item-body strong{color:var(--theme-ink)!important}
+html .card p,html .card small,html .panel p,html .page-info,html .users-status,html .ba-load-status{color:var(--theme-muted)!important}
+html input,html select,html textarea{background:var(--theme-field)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+html input::placeholder,html textarea::placeholder{color:var(--theme-muted)!important;opacity:1}
+html .table-wrap td,html .overview-table-scroll td{color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+html .table-wrap th,html .overview-table-scroll th{background:var(--theme-field)!important;color:var(--theme-ink)!important}
+html .page-actions button,html .page-size select,html .ba-small-btn,html .user-row button{background:var(--theme-field)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+html[data-theme=dark] .choices span{background:#203d57;color:#e8f4ff;border-color:#476781}html[data-theme=light] .choices span{background:#eaf3fb;color:#16364f;border-color:#cbdde9}
+html[data-theme=dark] .profile-menu{background:#142a42;color:#edf7ff}html[data-theme=light] .profile-menu{background:#fff;color:#16364f}

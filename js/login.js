@@ -1,0 +1,5 @@
+document.getElementById('login-form').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('login-btn'),err=document.getElementById('login-error');btn.disabled=true;err.textContent='';
+ try{const fd=new FormData(e.currentTarget);fd.append('action','login');const res=await fetch(scriptURL,{method:'POST',body:fd});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(data.status!=='success'||!data.token||!['ADMIN','USER'].includes(data.role))throw Error(data.message||'Login gagal');sessionStorage.setItem('inventory_session',JSON.stringify({token:data.token,role:data.role,email:data.email,expires:Date.now()+(data.expiresIn||21600)*1000}));location.replace('index.html');}
+ catch(ex){err.textContent=ex.message;}finally{btn.disabled=false;}
+});

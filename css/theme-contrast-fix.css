@@ -1,0 +1,166 @@
+/* =========================================================
+   Contrast & Theme Fix Across Dark and Light Modes
+   ========================================================= */
+
+/* ---------- DARK MODE ---------- */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .admin-layout .card,
+html[data-theme="dark"] .admin-layout .panel,
+html[data-theme="dark"] #dashboard-panel,
+html[data-theme="dark"] #dashboard-cards > *,
+html[data-theme="dark"] .dashboard-cards > *,
+html[data-theme="dark"] .dashboard-cards .stat-card,
+html[data-theme="dark"] .dashboard-cards .metric-card,
+html[data-theme="dark"] .dashboard-cards .card,
+html[data-theme="dark"] .dashboard-cards article,
+html[data-theme="dark"] .stats article,
+html[data-theme="dark"] .distribution-panel,
+html[data-theme="dark"] .condition-panel,
+html[data-theme="dark"] .overview-table-panel {
+  background: #0f2438 !important;
+  background-color: #0f2438 !important;
+  border-color: rgba(125, 185, 232, 0.22) !important;
+  color: #e9f5ff !important;
+}
+
+/* Teks & angka di dalam kartu dashboard pada mode gelap */
+html[data-theme="dark"] #dashboard-cards *,
+html[data-theme="dark"] .dashboard-cards *,
+html[data-theme="dark"] .stats article * {
+  color: inherit;
+}
+
+html[data-theme="dark"] #dashboard-cards strong,
+html[data-theme="dark"] #dashboard-cards .stat-value,
+html[data-theme="dark"] #dashboard-cards .metric-value,
+html[data-theme="dark"] #dashboard-cards .value,
+html[data-theme="dark"] #dashboard-cards h1,
+html[data-theme="dark"] #dashboard-cards h2,
+html[data-theme="dark"] .dashboard-cards strong,
+html[data-theme="dark"] .dashboard-cards .stat-value,
+html[data-theme="dark"] .stats article strong {
+  color: #f4faff !important;
+}
+
+html[data-theme="dark"] #dashboard-cards small,
+html[data-theme="dark"] #dashboard-cards span,
+html[data-theme="dark"] #dashboard-cards p,
+html[data-theme="dark"] .dashboard-cards small,
+html[data-theme="dark"] .dashboard-cards span,
+html[data-theme="dark"] .dashboard-cards p,
+html[data-theme="dark"] .stats article small,
+html[data-theme="dark"] .stats article span {
+  color: #a9c7df !important;
+}
+
+/* Pertahankan warna aksen angka kondisi bagus/rusak di stats */
+html[data-theme="dark"] .stats article strong.blue {
+  color: #38bdf8 !important;
+}
+
+html[data-theme="dark"] .stats article strong.red {
+  color: #fb7185 !important;
+}
+
+/* Heading, label, dan teks umum admin mode gelap */
+html[data-theme="dark"] .admin-layout label,
+html[data-theme="dark"] .admin-layout h2,
+html[data-theme="dark"] .admin-layout h3,
+html[data-theme="dark"] .admin-layout strong,
+html[data-theme="dark"] .card h2,
+html[data-theme="dark"] .card h3 {
+  color: #eaf6ff !important;
+}
+
+html[data-theme="dark"] .card p,
+html[data-theme="dark"] .admin-layout p {
+  color: #b4d0e7 !important;
+}
+
+/* Input, select, textarea mode gelap */
+html[data-theme="dark"] .admin-layout input,
+html[data-theme="dark"] .admin-layout select,
+html[data-theme="dark"] .admin-layout textarea,
+html[data-theme="dark"] .card input,
+html[data-theme="dark"] .card select,
+html[data-theme="dark"] .card textarea {
+  color: #eaf6ff !important;
+  background: #1b344d !important;
+  border-color: #46627b !important;
+}
+
+html[data-theme="dark"] .admin-layout input::placeholder,
+html[data-theme="dark"] .card input::placeholder {
+  color: #a5b9cb !important;
+}
+
+/* Tabel mode gelap */
+html[data-theme="dark"] .admin-layout .table-wrap td,
+html[data-theme="dark"] .overview-table-scroll td,
+html[data-theme="dark"] .table-wrap td {
+  color: #d9ecfc !important;
+}
+
+html[data-theme="dark"] .overview-table-scroll th,
+html[data-theme="dark"] .table-wrap th {
+  color: #eaf6ff !important;
+}
+
+/* ---------- LIGHT MODE ---------- */
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .admin-layout .card,
+html[data-theme="light"] .admin-layout .panel,
+html[data-theme="light"] #dashboard-cards > *,
+html[data-theme="light"] .dashboard-cards > *,
+html[data-theme="light"] .stats article {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #173b59 !important;
+}
+
+html[data-theme="light"] #dashboard-cards strong,
+html[data-theme="light"] .dashboard-cards strong,
+html[data-theme="light"] .stats article strong,
+html[data-theme="light"] .admin-layout .card,
+html[data-theme="light"] .admin-layout .panel,
+html[data-theme="light"] .admin-layout label,
+html[data-theme="light"] .admin-layout h2,
+html[data-theme="light"] .admin-layout h3,
+html[data-theme="light"] .admin-layout strong {
+  color: #173b59 !important;
+}
+
+html[data-theme="light"] #dashboard-cards small,
+html[data-theme="light"] #dashboard-cards span,
+html[data-theme="light"] #dashboard-cards p,
+html[data-theme="light"] .dashboard-cards small,
+html[data-theme="light"] .dashboard-cards span,
+html[data-theme="light"] .dashboard-cards p {
+  color: #526f87 !important;
+}
+
+html[data-theme="light"] .stats article strong.blue {
+  color: #0284c7 !important;
+}
+
+html[data-theme="light"] .stats article strong.red {
+  color: #e11d48 !important;
+}
+
+html[data-theme="light"] .admin-layout input,
+html[data-theme="light"] .admin-layout select,
+html[data-theme="light"] .admin-layout textarea {
+  color: #173b59 !important;
+  background: #f7fbff !important;
+  border-color: #bfd5e6 !important;
+}
+
+html[data-theme="light"] .admin-layout input::placeholder {
+  color: #667f96 !important;
+}
+
+html[data-theme="light"] .admin-layout .table-wrap td {
+  color: #173b59 !important;
+}

@@ -1,0 +1,158 @@
+/* Sidebar profile refinement; original stylesheets remain intact. */
+.admin-sidebar {
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #4b8db5 transparent;
+}
+.admin-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+.admin-sidebar::-webkit-scrollbar-thumb {
+  background: #4b8db5;
+  border-radius: 10px;
+}
+.admin-sidebar .side-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ffffff22;
+}
+.admin-sidebar .side-brand-info {
+  min-width: 0;
+}
+.admin-sidebar .side-brand-info strong {
+  display: block;
+  color: #f3f9ff !important;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+}
+.admin-sidebar .side-brand-info small {
+  display: block;
+  color: #a7c8df !important;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.admin-sidebar .sidebar-account {
+  position: relative;
+  margin: 14px 0 12px;
+}
+.admin-sidebar .profile-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff0f;
+  border: 1px solid #aadaf033;
+  color: #fff;
+  cursor: pointer;
+}
+.admin-sidebar .profile-toggle:hover {
+  background: #ffffff1b;
+}
+.admin-sidebar .profile-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #1594d7, #075c9b);
+  color: #fff;
+}
+.admin-sidebar .profile-summary {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.admin-sidebar .profile-summary strong {
+  display: block;
+  color: #f1f8ff !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.admin-sidebar .profile-summary small {
+  display: block;
+  color: #86d4ff !important;
+  font-size: 10px;
+  margin-top: 4px;
+}
+.admin-sidebar .profile-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 7px);
+  z-index: 100;
+  padding: 9px;
+  border-radius: 12px;
+  background: #102d47;
+  border: 1px solid #345b79;
+  box-shadow: 0 15px 35px #0005;
+}
+.admin-sidebar .profile-menu[hidden] {
+  display: none !important;
+}
+.admin-sidebar .profile-email {
+  padding: 8px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  color: #b8d7ec;
+  border-bottom: 1px solid #ffffff22;
+}
+.admin-sidebar .profile-menu .sidebar-theme-toggle,
+.admin-sidebar .profile-menu #profile-logout {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e5f3ff;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-sidebar .profile-menu #profile-logout {
+  color: #ff9eae;
+}
+.admin-sidebar .profile-menu button:hover {
+  background: #ffffff17;
+}
+html[data-theme="light"] .admin-sidebar .profile-menu {
+  background: #fff;
+  border-color: #cbdde9;
+}
+html[data-theme="light"] .admin-sidebar .profile-email,
+html[data-theme="light"] .admin-sidebar .profile-menu .sidebar-theme-toggle {
+  color: #173b59;
+}
+html[data-theme="light"] .admin-sidebar .profile-menu #profile-logout {
+  color: #ad2840;
+}
+@media (max-width: 950px) {
+  .admin-sidebar {
+    height: auto;
+    max-height: 75dvh;
+  }
+  .admin-sidebar .sidebar-account {
+    max-width: 360px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar .profile-toggle {
+    transition: none !important;
+  }
+}

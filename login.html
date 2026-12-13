@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login | Pertamina Network Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/login.css" />
+  </head>
+  <body>
+    <main class="login-shell">
+      <div class="login-card">
+        <div class="brand">PT PERTAMINA PATRA NIAGA • RU II DUMAI</div>
+        <h1>Asset Network Inventory</h1>
+        <p>Masuk menggunakan akun yang telah didaftarkan oleh administrator.</p>
+        <form id="login-form">
+          <label>Gmail<input type="email" name="gmail" autocomplete="username" required placeholder="nama@gmail.com" /></label><label>Password<input type="password" name="password" autocomplete="current-password" required /></label
+          ><button id="login-btn" type="submit">Masuk</button>
+          <p id="login-error" role="alert"></p>
+        </form>
+        <p class="auth-link">Belum punya akun? <a href="register.html">Daftar sebagai User</a></p>
+      </div>
+    </main>
+    <script src="js/config.js"></script>
+    <script src="js/login.js"></script>
+  </body>
+</html>
