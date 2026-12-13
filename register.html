@@ -1,1 +1,1209 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daftar Akun | Pertamina Network Inventory</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/login.css"></head><body><main class="login-shell"><div class="login-card"><div class="brand">PT PERTAMINA PATRA NIAGA • RU II DUMAI</div><h1>Daftar Akun</h1><p>Daftar sebagai <strong>USER</strong> untuk melihat dashboard inventaris. Hak Admin hanya dapat diberikan melalui pengelola sistem.</p><form id="register-form"><label>Gmail / Email<input type="email" name="gmail" autocomplete="email" maxlength="254" required placeholder="nama@gmail.com"></label><label>Password (minimal 12 karakter)<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><label>Ulangi Password<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button id="register-btn" type="submit">Daftar Sekarang</button><p id="register-status" role="status" aria-live="polite"></p></form><p class="auth-link">Sudah punya akun? <a href="login.html">Masuk</a></p></div></main><script src="js/config.js"></script><script src="js/register.js"></script></body></html>
+<!doctype html>
+<html lang="id" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daftar Akun | Pertamina Network Inventory</title>
+
+    <!-- SINKRONISASI TEMA DENGAN LOGIN & DASHBOARD (DARK DEFAULT) -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("pertamina-theme");
+        var theme = saved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+
+    <!-- FONTS & ICONS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <!-- CSS BAWAAN -->
+    <link rel="stylesheet" href="css/login.css" />
+
+    <!-- FUTURISTIC CYBER-HUD OVERRIDE -->
+    <style>
+      :root {
+        --bg-void: #020813;
+        --bg-abyss: #051326;
+        --shell-bg: rgba(7, 20, 38, 0.78);
+        --hud-pane: linear-gradient(160deg, rgba(6, 24, 46, 0.95) 0%, rgba(3, 12, 25, 0.98) 100%);
+        --border-neon: rgba(56, 189, 248, 0.25);
+        --border-bright: rgba(56, 189, 248, 0.6);
+        --text-main: #f3f9ff;
+        --text-sub: #95bddc;
+        --text-dim: #5e85a6;
+        --input-bg: rgba(3, 12, 24, 0.8);
+        --input-border: rgba(96, 165, 225, 0.26);
+        --cyan-glow: #38bdf8;
+        --blue-core: #006cb7;
+        --red-accent: #ed1b2f;
+        --green-accent: #a6ce39;
+        --mx: 50%;
+        --my: 50%;
+      }
+
+      html[data-theme="light"] {
+        --bg-void: #dcebf7;
+        --bg-abyss: #eef6fc;
+        --shell-bg: rgba(255, 255, 255, 0.92);
+        --hud-pane: linear-gradient(160deg, #051e38 0%, #093159 100%);
+        --border-neon: rgba(2, 132, 199, 0.22);
+        --border-bright: #0284c7;
+        --text-main: #09233c;
+        --text-sub: #476885;
+        --text-dim: #6e8ca6;
+        --input-bg: #f3f8fd;
+        --input-border: #bfd7eb;
+        --cyan-glow: #0284c7;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 100vh !important;
+        font-family:
+          "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          sans-serif !important;
+        background: radial-gradient(circle at 20% 15%, #0a294d 0%, var(--bg-abyss) 45%, var(--bg-void) 100%) !important;
+        color: var(--text-main) !important;
+        display: block !important;
+        overflow-x: hidden;
+      }
+
+      html[data-theme="light"] body {
+        background: radial-gradient(circle at 20% 15%, #cce3f6 0%, var(--bg-abyss) 50%, var(--bg-void) 100%) !important;
+      }
+
+      /* =========================================================
+         CANVAS PARTIKEL & VIGNETTE
+         ========================================================= */
+      #net-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .ambient-vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 12% 20%, rgba(0, 108, 183, 0.26), transparent 42%), radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.2), transparent 42%),
+          radial-gradient(circle at 50% 50%, transparent 55%, rgba(1, 5, 12, 0.55) 100%);
+      }
+
+      html[data-theme="light"] .ambient-vignette {
+        background: radial-gradient(circle at 12% 20%, rgba(0, 108, 183, 0.12), transparent 45%), radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.12), transparent 45%);
+      }
+
+      /* =========================================================
+         TOP HUD TELEMETRY BAR
+         ========================================================= */
+      .hud-topbar {
+        position: fixed;
+        top: 16px;
+        left: 20px;
+        right: 20px;
+        z-index: 25;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+
+      .hud-status-pill,
+      .theme-btn {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 15px;
+        border-radius: 999px;
+        background: var(--shell-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border-neon);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      }
+
+      .hud-status-pill {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-sub);
+      }
+
+      .hud-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+        animation: pulseGlow 2s infinite;
+      }
+
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.3);
+          opacity: 0.6;
+        }
+      }
+
+      .theme-btn {
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .theme-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-bright);
+        box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+      }
+
+      /* =========================================================
+         MAIN SHELL (OVERRIDE .login-shell & .login-card)
+         ========================================================= */
+      .auth-stage {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 68px 18px 34px;
+      }
+
+      main.login-shell {
+        width: 100% !important;
+        max-width: 1060px !important;
+        min-height: auto !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        display: grid !important;
+        grid-template-columns: 1.04fr 1.06fr !important;
+        border-radius: 28px !important;
+        background: var(--shell-bg) !important;
+        backdrop-filter: blur(26px);
+        -webkit-backdrop-filter: blur(26px);
+        border: 1px solid var(--border-neon) !important;
+        box-shadow:
+          0 32px 90px rgba(0, 0, 0, 0.68),
+          0 0 45px rgba(14, 165, 233, 0.12),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        overflow: hidden !important;
+        position: relative !important;
+        animation: hudBoot 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes hudBoot {
+        from {
+          opacity: 0;
+          transform: translateY(22px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      main.login-shell::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(520px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.11), transparent 45%);
+        z-index: 3;
+      }
+
+      .energy-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        z-index: 15;
+        background: linear-gradient(90deg, var(--blue-core) 0%, var(--blue-core) 62%, var(--red-accent) 62%, var(--red-accent) 82%, var(--green-accent) 82%, var(--green-accent) 100%);
+        box-shadow: 0 2px 14px rgba(56, 189, 248, 0.45);
+      }
+
+      /* =========================================================
+         PANEL KIRI: HOLOGRAPHIC USER ACCESS PROVISIONING
+         ========================================================= */
+      .hud-showcase {
+        background: var(--hud-pane);
+        padding: 42px 36px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        border-right: 1px solid rgba(56, 189, 248, 0.16);
+        color: #f2f8ff;
+      }
+
+      .corner-reticle {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-color: rgba(56, 189, 248, 0.55);
+        border-style: solid;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .corner-reticle.tl {
+        top: 18px;
+        left: 18px;
+        border-width: 2px 0 0 2px;
+      }
+      .corner-reticle.tr {
+        top: 18px;
+        right: 18px;
+        border-width: 2px 2px 0 0;
+      }
+      .corner-reticle.bl {
+        bottom: 18px;
+        left: 18px;
+        border-width: 0 0 2px 2px;
+      }
+      .corner-reticle.br {
+        bottom: 18px;
+        right: 18px;
+        border-width: 0 2px 2px 0;
+      }
+
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: relative;
+        z-index: 4;
+      }
+
+      .hex-emblem {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 800;
+        font-size: 14px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #0077cc 0%, #0284c7 100%);
+        border: 1px solid rgba(125, 211, 252, 0.5);
+        box-shadow:
+          0 0 24px rgba(14, 165, 233, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .brand-meta strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #f3f9ff;
+      }
+
+      .brand-meta span {
+        display: block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        color: #7dd3fc;
+      }
+
+      .holo-stage {
+        position: relative;
+        z-index: 4;
+        margin: 22px 0;
+        padding: 20px 18px;
+        border-radius: 22px;
+        background: rgba(2, 11, 22, 0.72);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        box-shadow:
+          inset 0 0 30px rgba(14, 165, 233, 0.08),
+          0 12px 32px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+
+      .holo-scanline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.75), transparent);
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+        animation: scanSweep 4.5s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes scanSweep {
+        0% {
+          top: 0%;
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 1;
+        }
+        100% {
+          top: 100%;
+          opacity: 0;
+        }
+      }
+
+      .holo-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: #7dd3fc;
+        margin-bottom: 14px;
+      }
+
+      /* ALUR PROVISIONING AKUN USER */
+      .access-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .step-node {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 13px;
+        border-radius: 14px;
+        background: rgba(10, 30, 54, 0.78);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        transition:
+          border-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .step-node:hover {
+        border-color: rgba(56, 189, 248, 0.55);
+        transform: translateX(3px);
+      }
+
+      .step-badge {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 800;
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+
+      .step-node:nth-child(3) .step-badge {
+        color: #a6ce39;
+        background: rgba(166, 206, 57, 0.14);
+        border-color: rgba(166, 206, 57, 0.38);
+      }
+
+      .step-info strong {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #f0f8ff;
+      }
+
+      .step-info span {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        color: #8eb6d6;
+      }
+
+      .hud-footer {
+        position: relative;
+        z-index: 4;
+      }
+
+      .hud-footer h3 {
+        margin: 0 0 6px;
+        font-size: 16.5px;
+        font-weight: 800;
+        color: #f3f9ff;
+      }
+
+      .hud-footer p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: #9ec2df;
+      }
+
+      .cipher-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 14px;
+      }
+
+      .cipher-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: #bae6fd;
+        background: rgba(14, 165, 233, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+      }
+
+      /* =========================================================
+         PANEL KANAN: .login-card (REGISTER FORM)
+         ========================================================= */
+      .login-shell .login-card {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 40px 42px 34px !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        position: relative;
+        z-index: 4;
+      }
+
+      .login-shell .login-card .brand {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 6px 14px !important;
+        border-radius: 999px !important;
+        background: rgba(56, 189, 248, 0.12) !important;
+        border: 1px solid rgba(56, 189, 248, 0.32) !important;
+        color: var(--cyan-glow) !important;
+        font-size: 10.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.07em !important;
+        text-transform: uppercase;
+        margin-bottom: 13px !important;
+      }
+
+      .login-shell .login-card .brand::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 8px currentColor;
+      }
+
+      .login-shell .login-card h1 {
+        margin: 0 !important;
+        font-size: clamp(24px, 2.5vw, 30px) !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.025em !important;
+        color: var(--text-main) !important;
+        line-height: 1.18 !important;
+      }
+
+      .login-shell .login-card > p:not(.auth-link) {
+        margin: 8px 0 22px !important;
+        font-size: 13px !important;
+        line-height: 1.55 !important;
+        color: var(--text-sub) !important;
+      }
+
+      .login-shell .login-card > p:not(.auth-link) strong {
+        color: var(--cyan-glow) !important;
+        font-weight: 800;
+      }
+
+      /* FORM & INPUTS */
+      .login-shell #register-form {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+        margin: 0 !important;
+      }
+
+      .login-shell #register-form label {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 7px !important;
+        margin: 0 !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        color: var(--text-main) !important;
+      }
+
+      .label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .match-pill {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--text-dim);
+      }
+
+      .match-pill.ok {
+        color: #4ade80;
+      }
+
+      .match-pill.bad {
+        color: #fb7185;
+      }
+
+      .input-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+      }
+
+      .input-box .prefix-icon {
+        position: absolute;
+        left: 15px;
+        font-size: 16px;
+        color: var(--text-dim);
+        pointer-events: none;
+        transition: color 0.2s ease;
+      }
+
+      .login-shell #register-form input {
+        width: 100% !important;
+        height: 48px !important;
+        margin: 0 !important;
+        padding: 0 46px 0 44px !important;
+        border-radius: 13px !important;
+        border: 1px solid var(--input-border) !important;
+        background: var(--input-bg) !important;
+        color: var(--text-main) !important;
+        font-family: inherit !important;
+        font-size: 13.5px !important;
+        outline: none !important;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease,
+          background 0.2s ease !important;
+      }
+
+      .login-shell #register-form input::placeholder {
+        color: var(--text-dim) !important;
+      }
+
+      .login-shell #register-form input:focus {
+        border-color: var(--cyan-glow) !important;
+        box-shadow:
+          0 0 0 3.5px rgba(56, 189, 248, 0.18),
+          0 0 20px rgba(56, 189, 248, 0.12) !important;
+      }
+
+      .input-box:focus-within .prefix-icon {
+        color: var(--cyan-glow);
+      }
+
+      .eye-btn {
+        position: absolute;
+        right: 9px;
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 9px !important;
+        background: transparent !important;
+        color: var(--text-dim) !important;
+        display: grid !important;
+        place-items: center !important;
+        cursor: pointer;
+        font-size: 15px !important;
+        box-shadow: none !important;
+        transition:
+          background 0.18s ease,
+          color 0.18s ease;
+      }
+
+      .eye-btn:hover {
+        background: rgba(56, 189, 248, 0.14) !important;
+        color: var(--text-main) !important;
+        transform: none !important;
+      }
+
+      /* PASSWORD STRENGTH METER */
+      .meter-box {
+        margin-top: 2px;
+      }
+
+      .meter-segments {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        height: 4px;
+      }
+
+      .meter-segments span {
+        border-radius: 999px;
+        background: rgba(125, 185, 230, 0.18);
+        transition: background 0.25s ease;
+      }
+
+      .meter-label {
+        margin-top: 5px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-dim);
+      }
+
+      /* TOMBOL SUBMIT #register-btn */
+      .login-shell #register-btn {
+        position: relative !important;
+        width: 100% !important;
+        height: 50px !important;
+        margin-top: 4px !important;
+        border: 1px solid rgba(125, 211, 252, 0.38) !important;
+        border-radius: 14px !important;
+        background: linear-gradient(135deg, #006cb7 0%, #0284c7 50%, #0ea5e9 100%) !important;
+        color: #ffffff !important;
+        font-family: inherit !important;
+        font-size: 14.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.03em !important;
+        cursor: pointer;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 9px !important;
+        overflow: hidden;
+        box-shadow:
+          0 12px 30px rgba(0, 108, 183, 0.42),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.2s ease,
+          opacity 0.2s ease !important;
+      }
+
+      .login-shell #register-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -110%;
+        width: 65%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+        transform: skewX(-22deg);
+        transition: left 0.65s ease;
+      }
+
+      .login-shell #register-btn:hover:not(:disabled)::after {
+        left: 165%;
+      }
+
+      .login-shell #register-btn:hover:not(:disabled) {
+        transform: translateY(-1.5px) !important;
+        box-shadow:
+          0 18px 36px rgba(14, 165, 233, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+      }
+
+      .login-shell #register-btn:disabled {
+        opacity: 0.68 !important;
+        cursor: not-allowed !important;
+      }
+
+      /* PESAN STATUS #register-status */
+      .login-shell #register-status {
+        margin: 2px 0 0 !important;
+        padding: 12px 14px !important;
+        border-radius: 12px !important;
+        background: rgba(56, 189, 248, 0.13) !important;
+        border: 1px solid rgba(56, 189, 248, 0.36) !important;
+        color: #bae6fd !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.45 !important;
+        min-height: 0 !important;
+      }
+
+      .login-shell #register-status:empty {
+        display: none !important;
+      }
+
+      .login-shell #register-status.error,
+      .login-shell #register-status.is-error,
+      .login-shell #register-status[data-type="error"] {
+        background: rgba(237, 27, 47, 0.15) !important;
+        border-color: rgba(237, 27, 47, 0.42) !important;
+        color: #fda4af !important;
+      }
+
+      .login-shell #register-status.success,
+      .login-shell #register-status.is-success,
+      .login-shell #register-status[data-type="success"] {
+        background: rgba(16, 185, 129, 0.15) !important;
+        border-color: rgba(16, 185, 129, 0.42) !important;
+        color: #6ee7b7 !important;
+      }
+
+      html[data-theme="light"] .login-shell #register-status {
+        background: #eaf4fc !important;
+        border-color: #bfd9ee !important;
+        color: #0369a1 !important;
+      }
+
+      html[data-theme="light"] .login-shell #register-status.error,
+      html[data-theme="light"] .login-shell #register-status.is-error,
+      html[data-theme="light"] .login-shell #register-status[data-type="error"] {
+        background: #fff1f2 !important;
+        border-color: #fecdd3 !important;
+        color: #be123c !important;
+      }
+
+      html[data-theme="light"] .login-shell #register-status.success,
+      html[data-theme="light"] .login-shell #register-status.is-success,
+      html[data-theme="light"] .login-shell #register-status[data-type="success"] {
+        background: #ecfdf5 !important;
+        border-color: #a7f3d0 !important;
+        color: #047857 !important;
+      }
+
+      /* FOOTER LINK .auth-link */
+      .login-shell .auth-link {
+        margin: 20px 0 0 !important;
+        padding-top: 16px !important;
+        border-top: 1px solid var(--border-neon) !important;
+        text-align: center !important;
+        font-size: 13px !important;
+        color: var(--text-sub) !important;
+      }
+
+      .login-shell .auth-link a {
+        color: var(--cyan-glow) !important;
+        font-weight: 800 !important;
+        text-decoration: none !important;
+        margin-left: 4px;
+      }
+
+      .login-shell .auth-link a:hover {
+        text-decoration: underline !important;
+      }
+
+      .sys-credit {
+        margin-top: 12px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--text-dim);
+      }
+
+      /* =========================================================
+         RESPONSIVE (TABLET & MOBILE)
+         ========================================================= */
+      @media (max-width: 900px) {
+        main.login-shell {
+          grid-template-columns: 1fr !important;
+          max-width: 470px !important;
+        }
+
+        .hud-showcase {
+          display: none !important;
+        }
+
+        .login-shell .login-card {
+          padding: 34px 26px 28px !important;
+        }
+
+        .hud-status-pill span:last-child {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- KANVAS JARINGAN PARTIKEL INTERAKTIF -->
+    <canvas id="net-canvas" aria-hidden="true"></canvas>
+    <div class="ambient-vignette" aria-hidden="true"></div>
+
+    <!-- TOP HUD BAR -->
+    <div class="hud-topbar">
+      <div class="hud-status-pill" aria-label="Status Sistem">
+        <span class="hud-pulse" aria-hidden="true"></span>
+        <span>RU-II // USER PROVISIONING</span>
+        <span id="hud-clock">--:--:-- WIB</span>
+      </div>
+
+      <button type="button" id="login-theme-toggle" class="theme-btn" aria-label="Ganti tema">
+        <i class="bi bi-sun"></i>
+        <span>Mode Terang</span>
+      </button>
+    </div>
+
+    <!-- PORTAL UTAMA -->
+    <div class="auth-stage">
+      <main class="login-shell" id="login-shell">
+        <div class="energy-bar" aria-hidden="true"></div>
+
+        <!-- PANEL KIRI: PROVISIONING & KEAMANAN AKUN -->
+        <aside class="hud-showcase" aria-hidden="true">
+          <span class="corner-reticle tl"></span>
+          <span class="corner-reticle tr"></span>
+          <span class="corner-reticle bl"></span>
+          <span class="corner-reticle br"></span>
+
+          <div class="brand-header">
+            <div class="hex-emblem">RU II</div>
+            <div class="brand-meta">
+              <strong>PERTAMINA PATRA NIAGA</strong>
+              <span>Refinery Unit II Dumai • ICT Infrastructure</span>
+            </div>
+          </div>
+
+          <div class="holo-stage">
+            <div class="holo-scanline"></div>
+
+            <div class="holo-top-bar">
+              <span>ACCESS PROTOCOL // ROLE: USER</span>
+              <span style="color: #4ade80">● SHA-256 HASH</span>
+            </div>
+
+            <div class="access-steps">
+              <div class="step-node">
+                <div class="step-badge">01</div>
+                <div class="step-info">
+                  <strong>Registrasi Kredensial</strong>
+                  <span>Gunakan email aktif &amp; password minimal 12 karakter</span>
+                </div>
+              </div>
+
+              <div class="step-node">
+                <div class="step-badge">02</div>
+                <div class="step-info">
+                  <strong>Verifikasi Administrator</strong>
+                  <span>Admin menyetujui aktivasi akun pada tab login</span>
+                </div>
+              </div>
+
+              <div class="step-node">
+                <div class="step-badge">03</div>
+                <div class="step-info">
+                  <strong>Akses Dashboard Monitoring</strong>
+                  <span>Pantau Switch, Access Point &amp; Indoor Rack real-time</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-footer">
+            <h3>Portal Pendaftaran Akses Viewer</h3>
+            <p>Akun baru otomatis terdaftar sebagai <strong>USER</strong> dengan enkripsi hash sehingga kredensial tetap aman.</p>
+            <div class="cipher-badges">
+              <span class="cipher-badge"><i class="bi bi-shield-lock"></i> MIN 12 CHARS</span>
+              <span class="cipher-badge"><i class="bi bi-person-check"></i> ADMIN APPROVAL</span>
+              <span class="cipher-badge"><i class="bi bi-eye"></i> VIEWER ACCESS</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PANEL KANAN: KARTU REGISTER ASLI -->
+        <div class="login-card">
+          <div class="brand">PT PERTAMINA PATRA NIAGA • RU II DUMAI</div>
+          <h1>Daftar Akun</h1>
+          <p>Daftar sebagai <strong>USER</strong> untuk melihat dashboard inventaris. Hak Admin hanya dapat diberikan melalui pengelola sistem.</p>
+
+          <form id="register-form">
+            <label>
+              <span class="label-row">
+                <span>Gmail / Email</span>
+              </span>
+              <span class="input-box">
+                <i class="bi bi-envelope-plus prefix-icon" aria-hidden="true"></i>
+                <input type="email" name="gmail" autocomplete="email" maxlength="254" required placeholder="nama@gmail.com" />
+              </span>
+            </label>
+
+            <label>
+              <span class="label-row">
+                <span>Password (minimal 12 karakter)</span>
+              </span>
+              <span class="input-box">
+                <i class="bi bi-key prefix-icon" aria-hidden="true"></i>
+                <input type="password" name="password" id="reg-password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Minimal 12 karakter" />
+                <button type="button" class="eye-btn" data-target="reg-password" aria-label="Tampilkan atau sembunyikan password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </span>
+
+              <span class="meter-box">
+                <span class="meter-segments" id="strength-bars"> <span></span><span></span><span></span><span></span> </span>
+                <span class="meter-label" id="strength-text" style="display: block"> Gunakan minimal 12 karakter kombinasi huruf &amp; angka </span>
+              </span>
+            </label>
+
+            <label>
+              <span class="label-row">
+                <span>Ulangi Password</span>
+                <span class="match-pill" id="match-pill"></span>
+              </span>
+              <span class="input-box">
+                <i class="bi bi-shield-check prefix-icon" aria-hidden="true"></i>
+                <input type="password" name="confirm_password" id="reg-confirm" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Ulangi password baru" />
+                <button type="button" class="eye-btn" data-target="reg-confirm" aria-label="Tampilkan atau sembunyikan konfirmasi password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </span>
+            </label>
+
+            <button id="register-btn" type="submit">Daftar Sekarang</button>
+            <p id="register-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <p class="auth-link">Sudah punya akun? <a href="login.html">Masuk</a></p>
+          <div class="sys-credit">SYS.ID // PERTAMINA-RU2-DUMAI • NETWORK INVENTORY</div>
+        </div>
+      </main>
+    </div>
+
+    <!-- UI EFFECTS ONLY (TIDAK MENGGANGGU js/register.js) -->
+    <script>
+      (function () {
+        // 1. Live Clock WIB
+        var clockEl = document.getElementById("hud-clock");
+        function updateClock() {
+          if (!clockEl) return;
+          var now = new Date();
+          var hh = String(now.getHours()).padStart(2, "0");
+          var mm = String(now.getMinutes()).padStart(2, "0");
+          var ss = String(now.getSeconds()).padStart(2, "0");
+          clockEl.textContent = hh + ":" + mm + ":" + ss + " WIB";
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // 2. Theme Toggle
+        var themeBtn = document.getElementById("login-theme-toggle");
+        function syncThemeButton() {
+          var isLight = document.documentElement.getAttribute("data-theme") === "light";
+          if (!themeBtn) return;
+          themeBtn.innerHTML = isLight ? '<i class="bi bi-moon-stars"></i><span>Mode Gelap</span>' : '<i class="bi bi-sun"></i><span>Mode Terang</span>';
+        }
+        if (themeBtn) {
+          themeBtn.addEventListener("click", function () {
+            var current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+            var next = current === "light" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("pertamina-theme", next);
+            syncThemeButton();
+          });
+        }
+        syncThemeButton();
+
+        // 3. Show / Hide Password Buttons
+        document.querySelectorAll(".eye-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            var show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+          });
+        });
+
+        // 4. Password Strength & Match Indicator
+        var passInput = document.getElementById("reg-password");
+        var confirmInput = document.getElementById("reg-confirm");
+        var barsWrap = document.getElementById("strength-bars");
+        var bars = barsWrap ? barsWrap.querySelectorAll("span") : [];
+        var strengthText = document.getElementById("strength-text");
+        var matchPill = document.getElementById("match-pill");
+
+        function updateMatchState() {
+          if (!passInput || !confirmInput || !matchPill) return;
+          var p1 = passInput.value;
+          var p2 = confirmInput.value;
+          if (!p2) {
+            matchPill.textContent = "";
+            matchPill.className = "match-pill";
+            return;
+          }
+          if (p1 === p2) {
+            matchPill.textContent = "✓ COCOK";
+            matchPill.className = "match-pill ok";
+          } else {
+            matchPill.textContent = "✕ TIDAK COCOK";
+            matchPill.className = "match-pill bad";
+          }
+        }
+
+        if (passInput) {
+          passInput.addEventListener("input", function () {
+            var val = passInput.value || "";
+            var score = 0;
+            if (val.length >= 12) score++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            var colors = ["#ef4444", "#f59e0b", "#38bdf8", "#22c55e"];
+            var labels = ["Terlalu pendek (wajib minimal 12 karakter)", "Cukup — tambahkan huruf besar & angka", "Kuat — memenuhi standar keamanan", "Sangat kuat — siap didaftarkan"];
+
+            for (var i = 0; i < bars.length; i++) {
+              bars[i].style.background = val.length > 0 && i < score ? colors[score - 1] : "rgba(125, 185, 230, 0.18)";
+            }
+
+            if (strengthText) {
+              strengthText.textContent = val.length === 0 ? "Gunakan minimal 12 karakter kombinasi huruf & angka" : labels[Math.max(0, score - 1)];
+            }
+
+            updateMatchState();
+          });
+        }
+
+        if (confirmInput) {
+          confirmInput.addEventListener("input", updateMatchState);
+        }
+
+        // 5. Cursor Spotlight
+        var shell = document.getElementById("login-shell");
+        if (shell) {
+          shell.addEventListener("pointermove", function (e) {
+            var rect = shell.getBoundingClientRect();
+            shell.style.setProperty("--mx", e.clientX - rect.left + "px");
+            shell.style.setProperty("--my", e.clientY - rect.top + "px");
+          });
+        }
+
+        // 6. Interactive Neural Canvas
+        var canvas = document.getElementById("net-canvas");
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var width = (canvas.width = window.innerWidth);
+        var height = (canvas.height = window.innerHeight);
+
+        var mouse = { x: -9999, y: -9999 };
+        window.addEventListener("pointermove", function (e) {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        });
+
+        window.addEventListener("resize", function () {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        });
+
+        var nodeCount = Math.min(64, Math.max(26, Math.floor((width * height) / 23000)));
+        var nodes = [];
+        for (var i = 0; i < nodeCount; i++) {
+          nodes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.42,
+            r: Math.random() * 1.8 + 1.2,
+            accent: Math.random() > 0.82,
+          });
+        }
+
+        function renderNetwork() {
+          ctx.clearRect(0, 0, width, height);
+          var isLight = document.documentElement.getAttribute("data-theme") === "light";
+          var lineRgb = isLight ? "0, 108, 183" : "56, 189, 248";
+          var nodeMain = isLight ? "rgba(0, 108, 183, 0.55)" : "rgba(56, 189, 248, 0.75)";
+          var nodeAlt = isLight ? "rgba(166, 206, 57, 0.8)" : "rgba(166, 206, 57, 0.85)";
+
+          for (var i = 0; i < nodes.length; i++) {
+            var a = nodes[i];
+            a.x += a.vx;
+            a.y += a.vy;
+
+            if (a.x < 0 || a.x > width) a.vx *= -1;
+            if (a.y < 0 || a.y > height) a.vy *= -1;
+
+            for (var j = i + 1; j < nodes.length; j++) {
+              var b = nodes[j];
+              var dx = a.x - b.x;
+              var dy = a.y - b.y;
+              var dist = Math.hypot(dx, dy);
+              if (dist < 145) {
+                var alpha = (1 - dist / 145) * (isLight ? 0.16 : 0.24);
+                ctx.strokeStyle = "rgba(" + lineRgb + "," + alpha.toFixed(3) + ")";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+
+            var mdx = a.x - mouse.x;
+            var mdy = a.y - mouse.y;
+            var mdist = Math.hypot(mdx, mdy);
+            if (mdist < 180) {
+              var mAlpha = (1 - mdist / 180) * 0.45;
+              ctx.strokeStyle = "rgba(" + lineRgb + "," + mAlpha.toFixed(3) + ")";
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = a.accent ? nodeAlt : nodeMain;
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          requestAnimationFrame(renderNetwork);
+        }
+
+        renderNetwork();
+      })();
+    </script>
+
+    <!-- SCRIPT REGISTRASI BAWAAN -->
+    <script src="js/config.js"></script>
+    <script src="js/register.js"></script>
+  </body>
+</html>
