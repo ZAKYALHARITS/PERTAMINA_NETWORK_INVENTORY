@@ -26,7 +26,9 @@
     </script>
 
     <!-- FONTS & ICONS -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
     <!-- LIBRARIES -->
@@ -53,10 +55,61 @@
     <link rel="stylesheet" href="css/theme-contrast-fix.css" />
     <link rel="stylesheet" href="css/theme-final.css" />
 
-    <!-- STICKY HEADER (KHUSUS USER), ADMIN TOP BANNER & PROFIL ADMIN -->
+    <!-- FUTURISTIC CYBER-HUD UPGRADE (ADMIN & USER) -->
     <style id="sticky-header-styles">
       /* =========================================================
-         ATUR TAMPILAN HEADER USER VS BANNER ATAS ADMIN
+         1. BACKGROUND NEURAL CANVAS & AMBIENT GLOW
+         ========================================================= */
+      body {
+        font-family:
+          "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: radial-gradient(circle at 18% 12%, #0a294d 0%, #051326 46%, #020813 100%) !important;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      html[data-theme="light"] body {
+        background: radial-gradient(circle at 18% 12%, #d5e8f8 0%, #eef6fc 50%, #e1eef8 100%) !important;
+      }
+
+      #index-net-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.55;
+      }
+
+      header.sticky-site-header,
+      .page-subhero,
+      main.wrap {
+        position: relative;
+        z-index: 2;
+      }
+
+      /* CUSTOM SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(4, 14, 28, 0.55);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(56, 189, 248, 0.32);
+        border-radius: 999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(56, 189, 248, 0.55);
+      }
+
+      /* =========================================================
+         2. VISIBILITAS HEADER USER VS BANNER ATAS ADMIN
          ========================================================= */
       html.role-admin header.sticky-site-header,
       html.role-admin .page-subhero,
@@ -78,7 +131,9 @@
         top: 0 !important;
       }
 
-      /* BANNER JUDUL ATAS KHUSUS ADMIN */
+      /* =========================================================
+         3. ADMIN TOP COMMAND BANNER ("Daftar Monitoring Infrastruktur Jaringan")
+         ========================================================= */
       .admin-top-banner {
         display: none;
       }
@@ -93,13 +148,18 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 14px;
-        margin: 18px 0 16px;
-        padding: 18px 22px;
-        border-radius: 16px;
-        background: linear-gradient(135deg, rgba(12, 30, 52, 0.94), rgba(8, 21, 38, 0.94));
-        border: 1px solid rgba(125, 185, 230, 0.2);
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+        gap: 16px;
+        margin: 18px 0 18px;
+        padding: 20px 24px;
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(8, 25, 46, 0.88), rgba(4, 15, 30, 0.92));
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(56, 189, 248, 0.26);
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.34),
+          0 0 28px rgba(14, 165, 233, 0.08),
+          inset 0 1px 0 rgba(255, 255, 255, 0.07);
         position: relative;
         overflow: hidden;
       }
@@ -110,8 +170,27 @@
         top: 0;
         left: 0;
         right: 0;
-        height: 3px;
+        height: 3.5px;
         background: linear-gradient(90deg, #006cb7 0%, #006cb7 62%, #ed1b2f 62%, #ed1b2f 82%, #a6ce39 82%, #a6ce39 100%);
+      }
+
+      .admin-top-banner .reticle {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-color: rgba(56, 189, 248, 0.5);
+        border-style: solid;
+        pointer-events: none;
+      }
+      .admin-top-banner .reticle.br {
+        bottom: 10px;
+        right: 10px;
+        border-width: 0 2px 2px 0;
+      }
+      .admin-top-banner .reticle.bl {
+        bottom: 10px;
+        left: 10px;
+        border-width: 0 0 2px 2px;
       }
 
       .admin-top-banner-left {
@@ -121,13 +200,13 @@
       .admin-top-kicker {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
+        font-weight: 800;
+        letter-spacing: 0.07em;
         text-transform: uppercase;
-        color: #7dd3fc;
-        margin-bottom: 5px;
+        color: #38bdf8;
+        margin-bottom: 6px;
       }
 
       .admin-top-kicker .dot {
@@ -135,20 +214,20 @@
         height: 7px;
         border-radius: 50%;
         background: #38bdf8;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        box-shadow: 0 0 10px #38bdf8;
       }
 
       .admin-top-banner h2 {
         margin: 0;
-        font-size: clamp(18px, 2vw, 23px);
+        font-size: clamp(19px, 2.1vw, 24px);
         font-weight: 800;
-        letter-spacing: -0.015em;
+        letter-spacing: -0.02em;
         color: #f3f9ff !important;
-        line-height: 1.25;
+        line-height: 1.24;
       }
 
       .admin-top-banner p {
-        margin: 4px 0 0;
+        margin: 5px 0 0;
         font-size: 12.5px;
         color: #9ec0da !important;
       }
@@ -157,42 +236,50 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 9px;
       }
 
       .admin-top-pill {
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        padding: 7px 13px;
+        padding: 8px 14px;
         border-radius: 999px;
         font-size: 11.5px;
         font-weight: 700;
         background: rgba(14, 165, 233, 0.14);
-        border: 1px solid rgba(56, 189, 248, 0.32);
+        border: 1px solid rgba(56, 189, 248, 0.34);
         color: #bae6fd;
         white-space: nowrap;
       }
 
+      .admin-top-pill.clock {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        background: rgba(4, 16, 32, 0.75);
+        border-color: rgba(125, 195, 245, 0.24);
+        color: #7dd3fc;
+      }
+
       .admin-top-pill.live {
         background: rgba(22, 198, 160, 0.14);
-        border-color: rgba(22, 198, 160, 0.34);
+        border-color: rgba(22, 198, 160, 0.36);
         color: #5eead4;
       }
 
       /* LIGHT MODE UNTUK ADMIN TOP BANNER */
       html[data-theme="light"] .admin-top-banner {
-        background: linear-gradient(135deg, #ffffff, #f3f8fd) !important;
-        border-color: #cfe0ee !important;
-        box-shadow: 0 8px 22px rgba(15, 45, 75, 0.07) !important;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(242, 248, 253, 0.96)) !important;
+        border-color: #c5dcef !important;
+        box-shadow: 0 10px 28px rgba(15, 45, 75, 0.08) !important;
       }
 
       html[data-theme="light"] .admin-top-kicker {
-        color: #0284c7;
+        color: #006cb7;
       }
 
       html[data-theme="light"] .admin-top-banner h2 {
-        color: #0d2b45 !important;
+        color: #0b2640 !important;
       }
 
       html[data-theme="light"] .admin-top-banner p {
@@ -205,6 +292,12 @@
         color: #0369a1;
       }
 
+      html[data-theme="light"] .admin-top-pill.clock {
+        background: #f1f7fc;
+        border-color: #c8ddef;
+        color: #0b3963;
+      }
+
       html[data-theme="light"] .admin-top-pill.live {
         background: #dcfce7;
         border-color: #86efac;
@@ -212,7 +305,35 @@
       }
 
       /* =========================================================
-         STICKY HEADER UNTUK HALAMAN USER
+         4. FUTURISTIC GLASS CARDS, STATS & TABLES
+         ========================================================= */
+      main.wrap .card,
+      main.wrap .stats article {
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-color: rgba(56, 189, 248, 0.2) !important;
+        box-shadow:
+          0 14px 34px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+        transition:
+          border-color 0.22s ease,
+          transform 0.2s ease,
+          box-shadow 0.22s ease;
+      }
+
+      main.wrap .stats article:hover {
+        border-color: rgba(56, 189, 248, 0.45) !important;
+        transform: translateY(-2px);
+      }
+
+      html[data-theme="light"] main.wrap .card,
+      html[data-theme="light"] main.wrap .stats article {
+        border-color: rgba(2, 132, 199, 0.16) !important;
+        box-shadow: 0 10px 26px rgba(15, 45, 75, 0.06) !important;
+      }
+
+      /* =========================================================
+         5. STICKY HEADER FUTURISTIK UNTUK HALAMAN USER
          ========================================================= */
       header.sticky-site-header {
         position: sticky !important;
@@ -221,10 +342,10 @@
         width: 100%;
         padding: 0 !important;
         margin: 0 !important;
-        background: rgba(7, 22, 39, 0.88) !important;
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border-bottom: 1px solid rgba(125, 185, 230, 0.16);
+        background: rgba(5, 17, 32, 0.86) !important;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(56, 189, 248, 0.2);
         transition:
           background 0.25s ease,
           box-shadow 0.25s ease,
@@ -232,9 +353,11 @@
       }
 
       header.sticky-site-header.is-scrolled {
-        background: rgba(5, 17, 31, 0.96) !important;
-        border-bottom-color: rgba(56, 189, 248, 0.28);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+        background: rgba(4, 13, 25, 0.96) !important;
+        border-bottom-color: rgba(56, 189, 248, 0.36);
+        box-shadow:
+          0 14px 34px rgba(0, 0, 0, 0.48),
+          0 0 24px rgba(14, 165, 233, 0.12);
       }
 
       header.sticky-site-header .stripe {
@@ -263,22 +386,24 @@
         gap: 10px;
         padding: 10px 18px;
         border-radius: 999px;
-        background: rgba(16, 36, 58, 0.85);
-        border: 1px solid rgba(140, 195, 235, 0.24);
+        background: rgba(12, 32, 56, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.28);
         color: #f2f8ff !important;
         font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
+        font-weight: 800;
+        letter-spacing: 0.05em;
         white-space: nowrap;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.07),
+          0 4px 14px rgba(0, 0, 0, 0.22);
         transition:
           border-color 0.2s ease,
           background 0.2s ease;
       }
 
       header.sticky-site-header .org:hover {
-        border-color: rgba(56, 189, 248, 0.45);
-        background: rgba(20, 45, 72, 0.95);
+        border-color: rgba(56, 189, 248, 0.55);
+        background: rgba(16, 42, 72, 0.95);
       }
 
       header.sticky-site-header .org-dot {
@@ -286,7 +411,9 @@
         height: 8px;
         border-radius: 50%;
         background: #38bdf8;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+        box-shadow:
+          0 0 10px #38bdf8,
+          0 0 0 3px rgba(56, 189, 248, 0.22);
         flex: 0 0 8px;
       }
 
@@ -303,8 +430,8 @@
         gap: 4px;
         padding: 5px;
         border-radius: 16px;
-        background: rgba(4, 13, 24, 0.78) !important;
-        border: 1px solid rgba(130, 190, 235, 0.16);
+        background: rgba(3, 11, 22, 0.82) !important;
+        border: 1px solid rgba(56, 189, 248, 0.2);
       }
 
       header.sticky-site-header nav#tabs button {
@@ -321,18 +448,18 @@
         transition:
           background 0.2s ease,
           color 0.2s ease,
-          transform 0.15s ease;
+          box-shadow 0.2s ease;
       }
 
       header.sticky-site-header nav#tabs button:hover:not(.active) {
-        background: rgba(255, 255, 255, 0.08) !important;
+        background: rgba(56, 189, 248, 0.12) !important;
         color: #ffffff !important;
       }
 
       header.sticky-site-header nav#tabs button.active {
-        background: #ffffff !important;
-        color: #081c30 !important;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        background: linear-gradient(135deg, #006cb7, #0ea5e9) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 16px rgba(14, 165, 233, 0.38);
       }
 
       header.sticky-site-header .top-profile {
@@ -347,8 +474,8 @@
         height: 44px;
         padding: 0 14px;
         border-radius: 14px;
-        background: rgba(16, 36, 58, 0.85) !important;
-        border: 1px solid rgba(140, 195, 235, 0.24) !important;
+        background: rgba(12, 32, 56, 0.85) !important;
+        border: 1px solid rgba(56, 189, 248, 0.28) !important;
         color: #e6f3ff !important;
         font-size: 14px;
         cursor: pointer;
@@ -358,8 +485,8 @@
       }
 
       header.sticky-site-header .top-profile-toggle:hover {
-        background: rgba(22, 49, 78, 0.95) !important;
-        border-color: rgba(56, 189, 248, 0.45) !important;
+        background: rgba(18, 46, 78, 0.95) !important;
+        border-color: rgba(56, 189, 248, 0.55) !important;
       }
 
       header.sticky-site-header .top-profile-toggle .bi-chevron-down {
@@ -380,13 +507,13 @@
       }
 
       .page-subhero {
-        padding-top: 20px;
-        padding-bottom: 6px;
+        padding-top: 22px;
+        padding-bottom: 8px;
       }
 
       .page-subhero h1#title {
         margin: 0;
-        font-size: clamp(20px, 2.3vw, 27px);
+        font-size: clamp(21px, 2.4vw, 28px);
         font-weight: 800;
         letter-spacing: -0.02em;
         color: #f3f9ff;
@@ -401,7 +528,7 @@
       /* LIGHT MODE UNTUK STICKY HEADER USER */
       html[data-theme="light"] header.sticky-site-header {
         background: rgba(255, 255, 255, 0.9) !important;
-        border-bottom-color: #d3e3f0;
+        border-bottom-color: #cfe0ee;
       }
 
       html[data-theme="light"] header.sticky-site-header.is-scrolled {
@@ -435,9 +562,9 @@
       }
 
       html[data-theme="light"] header.sticky-site-header nav#tabs button.active {
-        background: #0b3963 !important;
+        background: linear-gradient(135deg, #006cb7, #0284c7) !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(11, 57, 99, 0.25);
+        box-shadow: 0 4px 12px rgba(0, 108, 183, 0.28);
       }
 
       html[data-theme="light"] header.sticky-site-header .top-profile-toggle {
@@ -487,13 +614,30 @@
       }
 
       /* =========================================================
-         PROFIL ADMIN SIDEBAR
+         6. SIDEBAR & PROFIL ADMIN FUTURISTIK
          ========================================================= */
+      .admin-sidebar {
+        background: linear-gradient(180deg, rgba(6, 20, 38, 0.96) 0%, rgba(3, 12, 24, 0.98) 100%) !important;
+        border-right: 1px solid rgba(56, 189, 248, 0.2) !important;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+
+      html[data-theme="light"] .admin-sidebar {
+        background: linear-gradient(180deg, #ffffff 0%, #f3f8fd 100%) !important;
+        border-right: 1px solid #cfe0ee !important;
+      }
+
       .admin-sidebar .side-brand {
         display: flex;
         align-items: center;
         gap: 12px;
         padding-bottom: 18px;
+      }
+
+      .admin-sidebar .side-mark {
+        font-family: "JetBrains Mono", monospace;
+        box-shadow: 0 0 18px rgba(14, 165, 233, 0.4);
       }
 
       .admin-sidebar .side-brand-info {
@@ -504,15 +648,23 @@
         display: block;
         color: #f3f9ff !important;
         font-weight: 800;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.08em;
         font-size: 13px;
       }
 
       .admin-sidebar .side-brand-info small {
         display: block;
         margin-top: 4px;
-        color: #a7c8df !important;
+        color: #7dd3fc !important;
         font-size: 11px;
+      }
+
+      html[data-theme="light"] .admin-sidebar .side-brand-info strong {
+        color: #0b2640 !important;
+      }
+
+      html[data-theme="light"] .admin-sidebar .side-brand-info small {
+        color: #0284c7 !important;
       }
 
       .admin-sidebar .sidebar-account {
@@ -526,11 +678,19 @@
         gap: 10px;
         width: 100%;
         padding: 10px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(170, 210, 240, 0.2);
+        border-radius: 13px;
+        background: rgba(14, 165, 233, 0.08);
+        border: 1px solid rgba(56, 189, 248, 0.24);
         color: #fff;
         cursor: pointer;
+        transition:
+          border-color 0.2s ease,
+          background 0.2s ease;
+      }
+
+      .admin-sidebar .profile-toggle:hover {
+        border-color: rgba(56, 189, 248, 0.5);
+        background: rgba(14, 165, 233, 0.14);
       }
 
       .admin-sidebar .profile-avatar {
@@ -540,7 +700,8 @@
         border-radius: 50%;
         display: grid;
         place-items: center;
-        background: linear-gradient(135deg, #1594d7, #075c9b);
+        background: linear-gradient(135deg, #0ea5e9, #006cb7);
+        box-shadow: 0 0 14px rgba(14, 165, 233, 0.45);
         color: #fff;
       }
 
@@ -561,9 +722,23 @@
 
       .admin-sidebar .profile-summary small {
         display: block;
-        color: #86d4ff !important;
+        color: #38bdf8 !important;
+        font-family: "JetBrains Mono", monospace;
         font-size: 10px;
-        margin-top: 4px;
+        margin-top: 3px;
+      }
+
+      html[data-theme="light"] .admin-sidebar .profile-toggle {
+        background: #eef6fc;
+        border-color: #c5dcef;
+      }
+
+      html[data-theme="light"] .admin-sidebar .profile-summary strong {
+        color: #0b2640 !important;
+      }
+
+      html[data-theme="light"] .admin-sidebar .profile-summary small {
+        color: #006cb7 !important;
       }
 
       .admin-sidebar .profile-menu {
@@ -573,10 +748,10 @@
         top: calc(100% + 7px);
         z-index: 100;
         padding: 9px;
-        border-radius: 12px;
-        background: #102d47;
-        border: 1px solid #345b79;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        border-radius: 13px;
+        background: #0b233b;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
       }
 
       .admin-sidebar .profile-menu[hidden] {
@@ -602,7 +777,7 @@
         margin: 0;
         padding: 11px;
         border: 0;
-        border-radius: 8px;
+        border-radius: 9px;
         background: transparent;
         color: #e5f3ff;
         font-size: 12px;
@@ -616,7 +791,7 @@
 
       .admin-sidebar .profile-menu .sidebar-theme-toggle:hover,
       .admin-sidebar .profile-menu #profile-logout:hover {
-        background: #ffffff17;
+        background: rgba(56, 189, 248, 0.14);
       }
 
       html[data-theme="light"] .admin-sidebar .profile-menu {
@@ -642,6 +817,9 @@
   </head>
 
   <body>
+    <!-- KANVAS JARINGAN PARTIKEL INTERAKTIF -->
+    <canvas id="index-net-canvas" aria-hidden="true"></canvas>
+
     <!-- ==========================================
          STICKY HEADER (KHUSUS USER — HILANG OTOMATIS DI ADMIN)
     ========================================== -->
@@ -790,9 +968,12 @@
       </aside>
 
       <!-- ==========================================
-             HEADER ATAS KHUSUS ADMIN (RAPI & SEJAJAR)
+             HEADER ATAS KHUSUS ADMIN (CYBER-HUD BANNER)
         ========================================== -->
       <section class="admin-top-banner" id="admin-top-banner" aria-label="Header Monitoring Admin">
+        <span class="reticle bl" aria-hidden="true"></span>
+        <span class="reticle br" aria-hidden="true"></span>
+
         <div class="admin-top-banner-left">
           <div class="admin-top-kicker">
             <span class="dot" aria-hidden="true"></span>
@@ -803,6 +984,10 @@
         </div>
 
         <div class="admin-top-banner-right">
+          <span class="admin-top-pill clock" id="admin-hud-clock">
+            <i class="bi bi-clock"></i>
+            <span>--:--:-- WIB</span>
+          </span>
           <span class="admin-top-pill" id="admin-active-section">
             <i class="bi bi-grid-1x2"></i>
             <span>Dashboard Utama</span>
@@ -1105,7 +1290,7 @@
           <!-- PERANGKAT TERPILIH -->
           <div class="ba-selection">
             <div class="ba-section-title">
-              <strong> Perangkat Terpilih & Foto </strong>
+              <strong> Perangkat Terpilih &amp; Foto </strong>
               <button type="button" id="ba-clear" class="ba-small-btn">Kosongkan</button>
             </div>
 
@@ -1326,13 +1511,27 @@
       </div>
     </main>
 
-    <!-- SINKRONISASI STICKY HEADER (USER), ADMIN TOP BANNER & PENYEMBUNYIAN HEADER (ADMIN) -->
+    <!-- SINKRONISASI HUD, CLOCK, NEURAL CANVAS & HEADER -->
     <script>
       (function () {
         var stickyHeader = document.getElementById("sticky-site-header");
         var adminSidebar = document.getElementById("admin-sidebar");
         var activeSectionPill = document.getElementById("admin-active-section");
+        var hudClock = document.getElementById("admin-hud-clock");
 
+        // 1. LIVE CLOCK WIB PADA BANNER ADMIN
+        function updateAdminClock() {
+          if (!hudClock) return;
+          var now = new Date();
+          var hh = String(now.getHours()).padStart(2, "0");
+          var mm = String(now.getMinutes()).padStart(2, "0");
+          var ss = String(now.getSeconds()).padStart(2, "0");
+          hudClock.innerHTML = '<i class="bi bi-clock"></i><span>' + hh + ":" + mm + ":" + ss + " WIB</span>";
+        }
+        updateAdminClock();
+        setInterval(updateAdminClock, 1000);
+
+        // 2. SINKRONISASI VISIBILITAS HEADER ADMIN VS USER
         var sectionNames = {
           dashboard: { label: "Dashboard Utama", icon: "bi-grid-1x2" },
           switch: { label: "Data Switch", icon: "bi-hdd-network" },
@@ -1388,6 +1587,66 @@
         window.addEventListener("scroll", syncScrollHeader, { passive: true });
         syncAdminHeaderVisibility();
         syncScrollHeader();
+
+        // 3. SUBTLE NEURAL NETWORK CANVAS BACKGROUND
+        var canvas = document.getElementById("index-net-canvas");
+        if (canvas && canvas.getContext) {
+          var ctx = canvas.getContext("2d");
+          var w = (canvas.width = window.innerWidth);
+          var h = (canvas.height = window.innerHeight);
+
+          window.addEventListener("resize", function () {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+          });
+
+          var count = Math.min(44, Math.max(20, Math.floor((w * h) / 34000)));
+          var pts = [];
+          for (var i = 0; i < count; i++) {
+            pts.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              vx: (Math.random() - 0.5) * 0.32,
+              vy: (Math.random() - 0.5) * 0.32,
+              r: Math.random() * 1.5 + 1,
+            });
+          }
+
+          function drawBg() {
+            ctx.clearRect(0, 0, w, h);
+            var isLight = document.documentElement.getAttribute("data-theme") === "light";
+            var rgb = isLight ? "0, 108, 183" : "56, 189, 248";
+
+            for (var i = 0; i < pts.length; i++) {
+              var a = pts[i];
+              a.x += a.vx;
+              a.y += a.vy;
+              if (a.x < 0 || a.x > w) a.vx *= -1;
+              if (a.y < 0 || a.y > h) a.vy *= -1;
+
+              for (var j = i + 1; j < pts.length; j++) {
+                var b = pts[j];
+                var d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (d < 140) {
+                  var alpha = (1 - d / 140) * (isLight ? 0.12 : 0.18);
+                  ctx.strokeStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(a.x, a.y);
+                  ctx.lineTo(b.x, b.y);
+                  ctx.stroke();
+                }
+              }
+
+              ctx.fillStyle = "rgba(" + rgb + "," + (isLight ? "0.35" : "0.55") + ")";
+              ctx.beginPath();
+              ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            requestAnimationFrame(drawBg);
+          }
+          drawBg();
+        }
       })();
     </script>
 

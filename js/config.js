@@ -1,5 +1,5 @@
 // URL Web App asli dipertahankan. Deploy ulang Code.gs versi terbaru pada deployment yang sama.
-const scriptURL = "https://script.google.com/macros/s/AKfycbyDZRFYSkf4W_UrIP-xUtOmGfBVjKTAI90pHPsF3OkvMgpxe-COkB73O6lWdt7pMOa1/exec";
+const scriptURL = "https://script.google.com/macros/s/AKfycbzEjkOk_RtWqlDPXy92SWC393fj7gzHMqXdqVM0ENtYn17Ryd-0CyINTYefrmcTcluk/exec";
 const DEVICE_CONFIG = {
   switch: {
     label: "Switch",
