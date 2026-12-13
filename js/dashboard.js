@@ -8,7 +8,7 @@
    FEATURES:
 - AUTO DASHBOARD AFTER LOGIN
 - GOOGLE SHEETS DATA (SWITCH, ACCESS POINT, INDOOR RACK)
-- INSTALLATION PROGRESS & TARGET MANAGER (SIDEBAR MENU)
+- PULLOUT (PENARIKAN) PROGRESS & TARGET MANAGER (SIDEBAR MENU)
 - LIVE PERCENTAGE & REMAINING UNIT CALCULATION
 - INTERACTIVE EXPLODED PIE CHART
 - SEARCH, FILTER, PAGINATION, DARK/LIGHT MODE
@@ -39,6 +39,9 @@ const DASHBOARD_TYPE_LABELS = {
   ap: "Access Point (AP)",
   rack: "Indoor Rack",
 };
+
+const STATUS_PENARIKAN_DONE = "SUDAH PENARIKAN";
+const STATUS_PENARIKAN_PENDING = "BELUM PENARIKAN";
 
 const dashEl = (id) => document.getElementById(id);
 
@@ -115,7 +118,7 @@ async function postInventoryAction(payload) {
 }
 
 /* ============================================================
-   DEVICE & INSTALLATION STATUS HELPERS
+   DEVICE & STATUS PENARIKAN HELPERS
 ============================================================ */
 
 function dashboardStatus(type, row) {
@@ -126,10 +129,13 @@ function dashboardStatus(type, row) {
 }
 
 function dashboardInstallStatus(row) {
-  const raw = String(row?.status_pemasangan || "")
+  const raw = String(row?.status_pemasangan || row?.status_penarikan || "")
     .trim()
     .toUpperCase();
-  return raw === "TERPASANG" || raw === "SUDAH TERPASANG" ? "TERPASANG" : "BELUM TERPASANG";
+
+  const isDone = raw === "SUDAH PENARIKAN" || raw === "SUDAH PENARIKKAN" || raw === "TERPASANG" || raw === "SUDAH TERPASANG";
+
+  return isDone ? STATUS_PENARIKAN_DONE : STATUS_PENARIKAN_PENDING;
 }
 
 function detectDashboardAdmin(results) {
@@ -146,9 +152,9 @@ function detectDashboardAdmin(results) {
   return overviewState.role === "ADMIN";
 }
 
-function formatPercent(installed, total) {
+function formatPercent(doneCount, total) {
   if (!total || total <= 0) return 0;
-  const pct = (installed * 100) / total;
+  const pct = (doneCount * 100) / total;
   return Number.isInteger(pct) ? pct : Number(pct.toFixed(1));
 }
 
@@ -156,7 +162,7 @@ function computeDashboardInstallation(results, serverSummary = null) {
   const summary = {};
   let overallSheetTotal = 0;
   let overallTargetTotal = 0;
-  let overallInstalled = 0;
+  let overallDone = 0;
 
   DASHBOARD_TYPES.forEach((type) => {
     const found = results.find((item) => item.type === type);
@@ -167,12 +173,12 @@ function computeDashboardInstallation(results, serverSummary = null) {
     const tambahanRencana = Number.isFinite(Number(srv.tambahan_rencana)) ? Number(srv.tambahan_rencana) : 0;
     const totalTarget = tercatatSheet + tambahanRencana;
 
-    const sheetInstalled = rows.filter((r) => dashboardInstallStatus(r) === "TERPASANG").length;
-    let terpasang = srv.terpasang !== undefined && srv.terpasang !== null && tambahanRencana > 0 ? Number(srv.terpasang) : sheetInstalled;
-    terpasang = Math.max(0, Math.min(terpasang, totalTarget));
+    const sheetDone = rows.filter((r) => dashboardInstallStatus(r) === STATUS_PENARIKAN_DONE).length;
+    let sudahPenarikan = srv.terpasang !== undefined && srv.terpasang !== null && tambahanRencana > 0 ? Math.max(Number(srv.terpasang), sheetDone) : sheetDone;
+    sudahPenarikan = Math.max(0, Math.min(sudahPenarikan, totalTarget));
 
-    const belumTerpasang = Math.max(0, totalTarget - terpasang);
-    const persen = formatPercent(terpasang, totalTarget);
+    const belumPenarikan = Math.max(0, totalTarget - sudahPenarikan);
+    const persen = formatPercent(sudahPenarikan, totalTarget);
 
     summary[type] = {
       type,
@@ -180,30 +186,30 @@ function computeDashboardInstallation(results, serverSummary = null) {
       tercatatSheet,
       tambahanRencana,
       total: totalTarget,
-      terpasang,
-      belumTerpasang,
+      terpasang: sudahPenarikan,
+      belumTerpasang: belumPenarikan,
       persen,
     };
 
     overallSheetTotal += tercatatSheet;
     overallTargetTotal += totalTarget;
-    overallInstalled += terpasang;
+    overallDone += sudahPenarikan;
   });
 
-  const overallRemaining = Math.max(0, overallTargetTotal - overallInstalled);
+  const overallRemaining = Math.max(0, overallTargetTotal - overallDone);
   summary.overall = {
     tercatatSheet: overallSheetTotal,
     total: overallTargetTotal,
-    terpasang: overallInstalled,
+    terpasang: overallDone,
     belumTerpasang: overallRemaining,
-    persen: formatPercent(overallInstalled, overallTargetTotal),
+    persen: formatPercent(overallDone, overallTargetTotal),
   };
 
   return summary;
 }
 
 /* ============================================================
-   SCOPED STYLES FOR INSTALLATION DASHBOARD & SIDEBAR MANAGER
+   SCOPED STYLES FOR PENARIKAN DASHBOARD & SIDEBAR MANAGER
 ============================================================ */
 
 function injectInstallationStyles() {
@@ -344,7 +350,7 @@ function injectInstallationStyles() {
       transition: width 0.25s ease;
     }
 
-    /* HALAMAN MENU SIDEBAR: PROGRES PEMASANGAN */
+    /* HALAMAN MENU SIDEBAR: PROGRES PENARIKAN */
     .install-page-head {
       display: flex;
       flex-wrap: wrap;
@@ -652,7 +658,7 @@ function injectInstallationStyles() {
 }
 
 /* ============================================================
-   RENDER INSTALLATION CARD IN MAIN DASHBOARD
+   RENDER PENARIKAN CARD IN MAIN DASHBOARD
 ============================================================ */
 
 function renderDashboardInstallation(results, serverSummary = null) {
@@ -683,8 +689,8 @@ function renderDashboardInstallation(results, serverSummary = null) {
           <span class="install-card-pct">${item.persen}%</span>
         </div>
         <div class="install-card-numbers">
-          <span>Terpasang: <strong>${item.terpasang} / ${item.total}</strong> unit</span>
-          <span class="rem">Sisa: ${item.belumTerpasang} unit</span>
+          <span>Sudah Penarikan: <strong>${item.terpasang} / ${item.total}</strong> unit</span>
+          <span class="rem">Belum Penarikan: ${item.belumTerpasang} unit</span>
         </div>
         <div class="install-card-sub">${overviewEscape(extraNote)}</div>
         <div class="install-track">
@@ -703,12 +709,12 @@ function renderDashboardInstallation(results, serverSummary = null) {
   panel.innerHTML = `
     <div class="install-progress-head">
       <div>
-        <h3>Progres Pemasangan Perangkat Jaringan</h3>
-        <p>Persentase unit terpasang dan sisa perangkat yang akan dipasang per kategori</p>
+        <h3>Progres Penarikan Perangkat Jaringan</h3>
+        <p>Persentase unit sudah penarikan dan sisa perangkat yang belum penarikan per kategori</p>
       </div>
       <div class="install-head-actions">
         <span class="install-overall-badge">
-          Total Terpasang: ${stats.overall.terpasang}/${stats.overall.total} (${stats.overall.persen}%) • Sisa ${stats.overall.belumTerpasang}
+          Sudah Penarikan: ${stats.overall.terpasang}/${stats.overall.total} (${stats.overall.persen}%) • Belum Penarikan: ${stats.overall.belumTerpasang}
         </span>
         ${shortcutBtn}
       </div>
@@ -720,11 +726,24 @@ function renderDashboardInstallation(results, serverSummary = null) {
 }
 
 /* ============================================================
-   SIDEBAR MENU: PENGATURAN PROGRES PEMASANGAN (3 SHEET)
+   SIDEBAR MENU: PENGATURAN PROGRES PENARIKAN (3 SHEET)
 ============================================================ */
 
 function renderInstallationManager(results, serverSummary = null) {
   injectInstallationStyles();
+
+  const panelSection = dashEl("installation-panel");
+  if (panelSection) {
+    const kicker = panelSection.querySelector(".ba-kicker");
+    const heading = panelSection.querySelector(".install-page-head h2");
+    const desc = panelSection.querySelector(".install-page-head p");
+    if (kicker) kicker.innerHTML = '<i class="bi bi-sliders2-vertical"></i> KONTROL PENARIKAN • 3 SHEET AKTIF';
+    if (heading) heading.textContent = "Pengaturan Progres Penarikan Perangkat";
+    if (desc) {
+      desc.innerHTML =
+        "Data diambil dari sheet <strong>Switch</strong>, <strong>Access Point</strong>, dan <strong>Indoor Rack</strong>. Atur jumlah sudah penarikan atau tambah rencana perangkat lagi untuk menghitung persentase secara langsung.";
+    }
+  }
 
   const container = dashEl("installation-manager-body");
   if (!container) return;
@@ -742,7 +761,7 @@ function renderInstallationManager(results, serverSummary = null) {
 
         <div class="install-meta-row">
           <span>Data di Sheet: <strong>${item.tercatatSheet} unit</strong></span>
-          <span>Sisa: <strong style="color:#fbbf24" data-live-rem="${type}">${item.belumTerpasang} unit</strong></span>
+          <span>Belum Penarikan: <strong style="color:#fbbf24" data-live-rem="${type}">${item.belumTerpasang} unit</strong></span>
         </div>
 
         <div class="install-track">
@@ -750,7 +769,7 @@ function renderInstallationManager(results, serverSummary = null) {
         </div>
 
         <div class="install-control-group">
-          <label>Jumlah Sudah Terpasang (Unit)</label>
+          <label>Jumlah Sudah Penarikan (Unit)</label>
           <div class="install-stepper">
             <button type="button" data-step-target="installed-${type}" data-delta="-1">−</button>
             <input
@@ -785,7 +804,7 @@ function renderInstallationManager(results, serverSummary = null) {
         </div>
 
         <div class="install-meta-row">
-          <span>Total Target Pemasangan</span>
+          <span>Total Target Penarikan</span>
           <strong data-live-target="${type}">${item.total} unit</strong>
         </div>
       </div>
@@ -819,19 +838,19 @@ function renderInstallationManager(results, serverSummary = null) {
         <small>Switch • Access Point • Indoor Rack</small>
       </div>
       <div class="install-stat-box">
-        <span>Total Target Pemasangan</span>
+        <span>Total Target Penarikan</span>
         <strong id="mgr-overall-target">${stats.overall.total} Unit</strong>
         <small>Termasuk tambahan rencana</small>
       </div>
       <div class="install-stat-box">
-        <span>Sudah Terpasang</span>
+        <span>Sudah Penarikan</span>
         <strong id="mgr-overall-installed" style="color:#2ce6be">${stats.overall.terpasang} Unit</strong>
         <small id="mgr-overall-pct">${stats.overall.persen}% selesai</small>
       </div>
       <div class="install-stat-box">
-        <span>Sisa Akan Dipasang</span>
+        <span>Belum Penarikan</span>
         <strong id="mgr-overall-rem" style="color:#fbbf24">${stats.overall.belumTerpasang} Unit</strong>
-        <small>Belum terpasang</small>
+        <small>Sisa unit belum penarikan</small>
       </div>
     </div>
 
@@ -840,7 +859,7 @@ function renderInstallationManager(results, serverSummary = null) {
     <div class="install-save-bar">
       <span>
         <i class="bi bi-info-circle"></i>
-        Perubahan jumlah terpasang otomatis memperbarui kolom <strong>STATUS PEMASANGAN</strong> di Google Sheets dan Dashboard Utama.
+        Perubahan jumlah sudah penarikan otomatis memperbarui status penarikan di Google Sheets dan Dashboard Utama.
       </span>
       <button type="button" id="mgr-save-all-btn" class="install-save-btn">
         <i class="bi bi-check2-circle"></i> Simpan & Sinkronkan Persentase
@@ -848,7 +867,7 @@ function renderInstallationManager(results, serverSummary = null) {
     </div>
 
     <div class="install-device-list-box">
-      <h3>Daftar Perangkat dari 3 Sheet (Klik Status untuk Tandai Terpasang Per Unit)</h3>
+      <h3>Daftar Perangkat dari 3 Sheet (Klik Status untuk Ubah Sudah / Belum Penarikan Per Unit)</h3>
       <div class="install-device-toolbar">
         <select id="mgr-filter-type">
           <option value="all" ${overviewState.managerFilter === "all" ? "selected" : ""}>Semua Sheet (3 Tab)</option>
@@ -867,14 +886,14 @@ function renderInstallationManager(results, serverSummary = null) {
               <th>KATEGORI</th>
               <th>NAMA PERANGKAT / MEREK</th>
               <th>LOKASI / TARIKAN</th>
-              <th>STATUS PEMASANGAN</th>
+              <th>STATUS PENARIKAN</th>
             </tr>
           </thead>
           <tbody id="mgr-device-tbody">
             ${
               filteredDevices
                 .map((d) => {
-                  const isYes = d.installStatus === "TERPASANG";
+                  const isDone = d.installStatus === STATUS_PENARIKAN_DONE;
                   return `
                     <tr>
                       <td>B${overviewEscape(d.rowNumber)}</td>
@@ -884,13 +903,13 @@ function renderInstallationManager(results, serverSummary = null) {
                       <td>
                         <button
                           type="button"
-                          class="install-toggle-row-btn ${isYes ? "install-pill-yes" : "install-pill-no"}"
+                          class="install-toggle-row-btn ${isDone ? "install-pill-yes" : "install-pill-no"}"
                           data-toggle-row="${d.rowNumber}"
                           data-toggle-type="${d.type}"
                           data-current-status="${d.installStatus}"
-                          title="Klik untuk ubah status pemasangan"
+                          title="Klik untuk ubah status penarikan"
                         >
-                          ${isYes ? "✓ TERPASANG" : "BELUM TERPASANG"}
+                          ${isDone ? "✓ SUDAH PENARIKAN" : "BELUM PENARIKAN"}
                         </button>
                       </td>
                     </tr>
@@ -907,7 +926,7 @@ function renderInstallationManager(results, serverSummary = null) {
   // Live recalculation saat input angka diubah
   function recalculateLivePreview() {
     let sumTarget = 0;
-    let sumInstalled = 0;
+    let sumDone = 0;
 
     DASHBOARD_TYPES.forEach((type) => {
       const card = container.querySelector(`[data-editor-card="${type}"]`);
@@ -922,14 +941,14 @@ function renderInstallationManager(results, serverSummary = null) {
         installedInput.max = String(targetVal);
       }
 
-      let installedVal = Math.max(0, Math.floor(Number(installedInput?.value || 0)));
-      if (installedVal > targetVal) {
-        installedVal = targetVal;
+      let doneVal = Math.max(0, Math.floor(Number(installedInput?.value || 0)));
+      if (doneVal > targetVal) {
+        doneVal = targetVal;
         if (installedInput) installedInput.value = String(targetVal);
       }
 
-      const remVal = Math.max(0, targetVal - installedVal);
-      const pctVal = formatPercent(installedVal, targetVal);
+      const remVal = Math.max(0, targetVal - doneVal);
+      const pctVal = formatPercent(doneVal, targetVal);
 
       const pctEl = container.querySelector(`[data-live-pct="${type}"]`);
       const remEl = container.querySelector(`[data-live-rem="${type}"]`);
@@ -942,14 +961,14 @@ function renderInstallationManager(results, serverSummary = null) {
       if (tgtEl) tgtEl.textContent = `${targetVal} unit`;
 
       sumTarget += targetVal;
-      sumInstalled += installedVal;
+      sumDone += doneVal;
     });
 
-    const sumRem = Math.max(0, sumTarget - sumInstalled);
-    const sumPct = formatPercent(sumInstalled, sumTarget);
+    const sumRem = Math.max(0, sumTarget - sumDone);
+    const sumPct = formatPercent(sumDone, sumTarget);
 
     if (dashEl("mgr-overall-target")) dashEl("mgr-overall-target").textContent = `${sumTarget} Unit`;
-    if (dashEl("mgr-overall-installed")) dashEl("mgr-overall-installed").textContent = `${sumInstalled} Unit`;
+    if (dashEl("mgr-overall-installed")) dashEl("mgr-overall-installed").textContent = `${sumDone} Unit`;
     if (dashEl("mgr-overall-pct")) dashEl("mgr-overall-pct").textContent = `${sumPct}% selesai`;
     if (dashEl("mgr-overall-rem")) dashEl("mgr-overall-rem").textContent = `${sumRem} Unit`;
   }
@@ -978,13 +997,13 @@ function renderInstallationManager(results, serverSummary = null) {
     try {
       let latestSummary = null;
       for (const type of DASHBOARD_TYPES) {
-        const installedVal = Math.max(0, Math.floor(Number(dashEl(`installed-${type}`)?.value || 0)));
+        const doneVal = Math.max(0, Math.floor(Number(dashEl(`installed-${type}`)?.value || 0)));
         const extraVal = Math.max(0, Math.floor(Number(dashEl(`extra-${type}`)?.value || 0)));
 
         const res = await postInventoryAction({
           action: "installation_save",
           type,
-          jumlah_terpasang: String(installedVal),
+          jumlah_terpasang: String(doneVal),
           tambahan_rencana: String(extraVal),
         });
         if (res.summary) latestSummary = res.summary;
@@ -999,8 +1018,8 @@ function renderInstallationManager(results, serverSummary = null) {
       if (typeof Swal !== "undefined") {
         Swal.fire({
           icon: "success",
-          title: "Progres Pemasangan Tersimpan",
-          text: "Data 3 sheet dan persentase pemasangan telah diperbarui.",
+          title: "Progres Penarikan Tersimpan",
+          text: "Data 3 sheet dan persentase penarikan telah diperbarui.",
           timer: 1700,
           showConfirmButton: false,
         });
@@ -1031,12 +1050,12 @@ function renderInstallationManager(results, serverSummary = null) {
     renderInstallationManager(results, serverSummary);
   });
 
-  // Toggle per baris perangkat
+  // Toggle per baris perangkat (SUDAH PENARIKAN <-> BELUM PENARIKAN)
   container.querySelectorAll("[data-toggle-row]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const type = btn.dataset.toggleType;
       const rowNum = btn.dataset.toggleRow;
-      const nextStatus = btn.dataset.currentStatus === "TERPASANG" ? "BELUM TERPASANG" : "TERPASANG";
+      const nextStatus = btn.dataset.currentStatus === STATUS_PENARIKAN_DONE ? STATUS_PENARIKAN_PENDING : STATUS_PENARIKAN_DONE;
 
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
@@ -1087,11 +1106,16 @@ function renderOverviewTable() {
   if (!tbody) return;
 
   const theadRow = tbody.closest("table")?.querySelector("thead tr");
-  if (theadRow && theadRow.children.length === 6 && !theadRow.querySelector('[data-col="install"]')) {
-    const th = document.createElement("th");
-    th.dataset.col = "install";
-    th.textContent = "STATUS PEMASANGAN";
-    theadRow.appendChild(th);
+  if (theadRow) {
+    const existingCol = theadRow.querySelector('[data-col="install"]');
+    if (existingCol) {
+      existingCol.textContent = "STATUS PENARIKAN";
+    } else if (theadRow.children.length === 6) {
+      const th = document.createElement("th");
+      th.dataset.col = "install";
+      th.textContent = "STATUS PENARIKAN";
+      theadRow.appendChild(th);
+    }
   }
 
   const rows = overviewRows();
@@ -1105,7 +1129,7 @@ function renderOverviewTable() {
     visibleRows
       .map((item) => {
         const statusClass = item.status === "BAGUS" ? "good-pill" : item.status === "RUSAK" ? "bad-pill" : "";
-        const installClass = item.installStatus === "TERPASANG" ? "install-pill-yes" : "install-pill-no";
+        const installClass = item.installStatus === STATUS_PENARIKAN_DONE ? "install-pill-yes" : "install-pill-no";
 
         return `
             <tr>
@@ -1441,7 +1465,7 @@ function openInstallationManager() {
 
   const title = dashEl("title");
   if (title) {
-    title.textContent = "Progres Pemasangan • Monitoring & Target 3 Sheet";
+    title.textContent = "Progres Penarikan • Monitoring & Target 3 Sheet";
   }
 
   if (overviewState.results) {
@@ -1474,7 +1498,7 @@ document.querySelectorAll('#tabs button:not([data-type="dashboard"])').forEach((
   });
 });
 
-// SIDEBAR MENU: PROGRES PEMASANGAN & SINKRONISASI PANEL LAIN
+// SIDEBAR MENU: PROGRES PENARIKAN & SINKRONISASI PANEL LAIN
 document.querySelectorAll("#side-menu [data-go]").forEach((button) => {
   button.addEventListener("click", () => {
     const target = button.dataset.go;
