@@ -1,38 +1,38 @@
 function installStatus(row) {
-  const val = String(row?.status_pemasangan || "")
+  const val = String(row?.status_pemasangan || row?.status_penarikan || "")
     .trim()
     .toUpperCase();
-  return val === "TERPASANG" || val === "SUDAH TERPASANG" ? "TERPASANG" : "BELUM TERPASANG";
+  return val === "SUDAH PENARIKAN" || val === "SUDAH PENARIKKAN" || val === "TERPASANG" || val === "SUDAH TERPASANG" ? "SUDAH PENARIKAN" : "BELUM PENARIKAN";
 }
 
 function ensureInstallFilterButtons() {
   const filtersBox = el("filters");
   if (!filtersBox) return;
 
-  if (!filtersBox.querySelector('[data-filter="TERPASANG"]')) {
-    const btnInstalled = document.createElement("button");
-    btnInstalled.dataset.filter = "TERPASANG";
-    btnInstalled.textContent = "TERPASANG";
-    btnInstalled.addEventListener("click", () => {
-      state.filter = "TERPASANG";
+  if (!filtersBox.querySelector('[data-filter="SUDAH PENARIKAN"]')) {
+    const btnDone = document.createElement("button");
+    btnDone.dataset.filter = "SUDAH PENARIKAN";
+    btnDone.textContent = "SUDAH PENARIKAN";
+    btnDone.addEventListener("click", () => {
+      state.filter = "SUDAH PENARIKAN";
       currentPage = 1;
-      filtersBox.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "TERPASANG"));
+      filtersBox.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "SUDAH PENARIKAN"));
       table();
     });
-    filtersBox.appendChild(btnInstalled);
+    filtersBox.appendChild(btnDone);
   }
 
-  if (!filtersBox.querySelector('[data-filter="BELUM TERPASANG"]')) {
-    const btnUninstalled = document.createElement("button");
-    btnUninstalled.dataset.filter = "BELUM TERPASANG";
-    btnUninstalled.textContent = "BELUM TERPASANG";
-    btnUninstalled.addEventListener("click", () => {
-      state.filter = "BELUM TERPASANG";
+  if (!filtersBox.querySelector('[data-filter="BELUM PENARIKAN"]')) {
+    const btnPending = document.createElement("button");
+    btnPending.dataset.filter = "BELUM PENARIKAN";
+    btnPending.textContent = "BELUM PENARIKAN";
+    btnPending.addEventListener("click", () => {
+      state.filter = "BELUM PENARIKAN";
       currentPage = 1;
-      filtersBox.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "BELUM TERPASANG"));
+      filtersBox.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "BELUM PENARIKAN"));
       table();
     });
-    filtersBox.appendChild(btnUninstalled);
+    filtersBox.appendChild(btnPending);
   }
 }
 
@@ -72,8 +72,8 @@ function stats() {
   const n = state.rows.length;
   const g = state.rows.filter((r) => status(r) === "BAGUS").length;
   const b = state.rows.filter((r) => status(r) === "RUSAK").length;
-  const installed = state.rows.filter((r) => installStatus(r) === "TERPASANG").length;
-  const remaining = Math.max(0, n - installed);
+  const done = state.rows.filter((r) => installStatus(r) === "SUDAH PENARIKAN").length;
+  const remaining = Math.max(0, n - done);
 
   el("total").textContent = n;
   el("bagus").textContent = g;
@@ -81,7 +81,7 @@ function stats() {
 
   const gp = n ? Math.round((g * 100) / n) : 0;
   const bp = n ? Math.round((b * 100) / n) : 0;
-  const ip = n ? Number(((installed * 100) / n).toFixed(1)) : 0;
+  const ip = n ? Number(((done * 100) / n).toFixed(1)) : 0;
 
   el("bagus-pct").textContent = gp + "% dari total";
   el("rusak-pct").textContent = bp + "% dari total";
@@ -89,7 +89,7 @@ function stats() {
   el("fill-rusak").style.width = bp + "%";
 
   if (el("sheet-info")) {
-    el("sheet-info").textContent = `Tab: ${config().label} • Terpasang: ${installed}/${n} (${ip}%) • Sisa: ${remaining}`;
+    el("sheet-info").textContent = `Tab: ${config().label} • Sudah Penarikan: ${done}/${n} (${ip}%) • Belum Penarikan: ${remaining}`;
   }
 
   // Tandai dashboard agar memuat ulang persentase terbaru saat dibuka kembali

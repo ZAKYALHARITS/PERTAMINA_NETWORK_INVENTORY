@@ -3,7 +3,7 @@ function field([key, label, kind]) {
     return `<fieldset><legend>${safe(label)}</legend><div class="choices"><label><input type="radio" name="${key}" value="BAGUS" required><span>BAGUS</span></label><label><input type="radio" name="${key}" value="RUSAK" required><span>RUSAK</span></label></div></fieldset>`;
   }
   if (kind === "install-status") {
-    return `<label class="field">${safe(label)}<select name="${key}" required><option value="BELUM TERPASANG" selected>BELUM TERPASANG</option><option value="TERPASANG">TERPASANG</option></select></label>`;
+    return `<label class="field">${safe(label)}<select name="${key}" required><option value="BELUM PENARIKAN" selected>BELUM PENARIKAN</option><option value="SUDAH PENARIKAN">SUDAH PENARIKAN</option></select></label>`;
   }
   if (opts[kind]) {
     return `<label class="field">${safe(label)}<select name="${key}" required><option value="">-- Pilih ${safe(label)} --</option>${opts[kind].map((v) => `<option value="${safe(v)}">${safe(v)}</option>`).join("")}</select></label>`;
@@ -27,7 +27,7 @@ function resetForm() {
     formEls.kelengkapan.value = "POE DAN POWER LENGKAP";
   }
   if (formEls.status_pemasangan) {
-    formEls.status_pemasangan.value = "BELUM TERPASANG";
+    formEls.status_pemasangan.value = "BELUM PENARIKAN";
   }
   setNumber();
 }
@@ -55,7 +55,17 @@ function editRow(number) {
         input.checked = input.value === row[key];
       }
     } else {
-      const value = kind === "install-status" ? String(row[key] || "BELUM TERPASANG").toUpperCase() : row[key] || "";
+      let value = row[key] || "";
+      if (kind === "install-status") {
+        const rawStatus = String(value).trim().toUpperCase();
+        if (rawStatus === "SUDAH PENARIKAN" || rawStatus === "SUDAH PENARIKKAN" || rawStatus === "TERPASANG" || rawStatus === "SUDAH TERPASANG") {
+          value = "SUDAH PENARIKAN";
+        } else if (!rawStatus || rawStatus === "BELUM PENARIKAN" || rawStatus === "BELUM PENARIKKAN" || rawStatus === "BELUM TERPASANG") {
+          value = "BELUM PENARIKAN";
+        } else {
+          value = rawStatus;
+        }
+      }
 
       if (controls.tagName === "SELECT" && value && !Array.from(controls.options).some((o) => o.value === value)) {
         controls.add(new Option(value, value));

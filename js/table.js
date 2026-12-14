@@ -1,11 +1,18 @@
 function formatTableCell(key, row) {
   if (key === "status_pemasangan") {
-    const val = String(row[key] || "BELUM TERPASANG")
-      .trim()
-      .toUpperCase();
-    const isInstalled = val === "TERPASANG" || val === "SUDAH TERPASANG";
-    const label = isInstalled ? "TERPASANG" : "BELUM TERPASANG";
-    const cls = isInstalled ? "install-pill install-pill-yes" : "install-pill install-pill-no";
+    const label =
+      typeof installStatus === "function"
+        ? installStatus(row)
+        : ["SUDAH PENARIKAN", "SUDAH PENARIKKAN", "TERPASANG", "SUDAH TERPASANG"].includes(
+              String(row[key] || "")
+                .trim()
+                .toUpperCase(),
+            )
+          ? "SUDAH PENARIKAN"
+          : "BELUM PENARIKAN";
+
+    const isDone = label === "SUDAH PENARIKAN";
+    const cls = isDone ? "install-pill install-pill-yes" : "install-pill install-pill-no";
     return `<span class="${cls}">${safe(label)}</span>`;
   }
   return safe(row[key]);
@@ -14,11 +21,18 @@ function formatTableCell(key, row) {
 function visible() {
   const q = el("search").value.trim().toLowerCase();
   return state.rows.filter((r) => {
-    const rowInstall = String(r.status_pemasangan || "BELUM TERPASANG")
-      .trim()
-      .toUpperCase();
+    const rowInstall =
+      typeof installStatus === "function"
+        ? installStatus(r)
+        : ["SUDAH PENARIKAN", "SUDAH PENARIKKAN", "TERPASANG", "SUDAH TERPASANG"].includes(
+              String(r.status_pemasangan || "")
+                .trim()
+                .toUpperCase(),
+            )
+          ? "SUDAH PENARIKAN"
+          : "BELUM PENARIKAN";
 
-    const matchesFilter = state.filter === "ALL" || (state.filter === "TERPASANG" && rowInstall === "TERPASANG") || (state.filter === "BELUM TERPASANG" && rowInstall !== "TERPASANG") || status(r) === state.filter;
+    const matchesFilter = state.filter === "ALL" || (state.filter === "SUDAH PENARIKAN" && rowInstall === "SUDAH PENARIKAN") || (state.filter === "BELUM PENARIKAN" && rowInstall === "BELUM PENARIKAN") || status(r) === state.filter;
 
     const matchesQuery =
       !q ||

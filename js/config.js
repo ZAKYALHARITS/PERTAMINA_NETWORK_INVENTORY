@@ -1,5 +1,6 @@
 // URL Web App asli dipertahankan. Deploy ulang Code.gs versi terbaru pada deployment yang sama.
-const scriptURL = "https://script.google.com/macros/s/AKfycbzEjkOk_RtWqlDPXy92SWC393fj7gzHMqXdqVM0ENtYn17Ryd-0CyINTYefrmcTcluk/exec";
+const scriptURL = "https://script.google.com/macros/s/AKfycbxMsROeLAG3B9XkJWZgaH20Kh3kyTKx-fm1yDKl1PAHvR7wYAZDAdsgs0fmER8x2tU/exec";
+
 const DEVICE_CONFIG = {
   switch: {
     label: "Switch",
@@ -10,7 +11,7 @@ const DEVICE_CONFIG = {
       ["keterangan_port", "Keterangan Port", "port"],
       ["tarikan_dari", "Tarikan Dari", "text"],
       ["kelayakan", "Kelayakan", "status"],
-      ["status_pemasangan", "Status Pemasangan", "install-status"],
+      ["status_pemasangan", "Status Penarikan", "install-status"],
     ],
   },
   ap: {
@@ -24,7 +25,7 @@ const DEVICE_CONFIG = {
       ["kondisi", "Kondisi", "status"],
       ["kelengkapan", "Kelengkapan", "ap-completeness"],
       ["pic", "PIC", "pic"],
-      ["status_pemasangan", "Status Pemasangan", "install-status"],
+      ["status_pemasangan", "Status Penarikan", "install-status"],
     ],
   },
   rack: {
@@ -40,7 +41,7 @@ const DEVICE_CONFIG = {
       ["kelengkapan", "Kelengkapan", "rack-completeness"],
       ["status_penggantian", "Status Penggantian", "replacement"],
       ["pic", "PIC", "pic"],
-      ["status_pemasangan", "Status Pemasangan", "install-status"],
+      ["status_pemasangan", "Status Penarikan", "install-status"],
     ],
   },
 };
