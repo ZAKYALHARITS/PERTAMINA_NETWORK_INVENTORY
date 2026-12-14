@@ -1,0 +1,773 @@
+/* ============================================================
+   ASSET NETWORK INVENTORY
+   PT PERTAMINA PATRA NIAGA - REFINERY UNIT II DUMAI
+   CSS/SETTINGS.CSS — GAYA PENGATURAN & OPTIMASI RENDERING 60FPS
+============================================================ */
+
+:root {
+  --ws-accent: #0ea5e9;
+  --ws-accent-dark: #0284c7;
+  --ws-accent-glow: rgba(14, 165, 233, 0.22);
+}
+
+/* ============================================================
+   1. OPTIMASI GPU & SCROLL TABEL BESAR (ZERO-LAG)
+============================================================ */
+table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: 44px;
+}
+
+.table-responsive,
+#installation-panel {
+  contain: layout style;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.ws-density-compact table th,
+body.ws-density-compact table td {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  font-size: 12px !important;
+}
+
+body.ws-font-large table th,
+body.ws-font-large table td {
+  font-size: 14.5px !important;
+}
+
+body.ws-font-large input,
+body.ws-font-large select,
+body.ws-font-large button {
+  font-size: 14px !important;
+}
+
+body.ws-font-xlarge table th,
+body.ws-font-xlarge table td {
+  font-size: 16px !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+
+body.ws-font-xlarge input,
+body.ws-font-xlarge select,
+body.ws-font-xlarge button {
+  font-size: 15px !important;
+}
+
+body.ws-sticky-thead table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+body.ws-row-hl-border table tbody tr {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-left: 4px solid rgba(14, 165, 233, 0.75) !important;
+}
+
+body.ws-row-hl-subtle table tbody tr {
+  background-color: rgba(148, 163, 184, 0.05) !important;
+}
+
+body.ws-row-hl-none table tbody tr {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.ws-damaged-alert-card {
+  border-color: rgba(239, 68, 68, 0.75) !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
+}
+
+body.ws-user-readonly #installation-panel button,
+body.ws-user-readonly #installation-panel select,
+body.ws-user-readonly #installation-panel input[type="checkbox"] {
+  pointer-events: none !important;
+  opacity: 0.65 !important;
+}
+
+/* ============================================================
+   2. SIDEBAR ACCORDION & SUBMENU USER / ADMIN
+============================================================ */
+#side-menu button[data-go="settings"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+#side-menu button[data-go="settings"] .ws-parent-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#side-menu button[data-go="settings"] .ws-caret {
+  font-size: 11px;
+  opacity: 0.8;
+  transition: transform 0.18s ease;
+  margin-left: auto;
+}
+
+#side-menu button[data-go="settings"].is-open .ws-caret {
+  transform: rotate(180deg);
+}
+
+.ws-side-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 6px 14px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(56, 189, 248, 0.32);
+}
+
+.ws-side-submenu[hidden] {
+  display: none !important;
+}
+
+.ws-side-submenu button.ws-sub-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100%;
+  padding: 8px 11px !important;
+  border-radius: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  opacity: 0.92;
+}
+
+.ws-side-submenu button.ws-sub-btn .ws-sub-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-side-submenu button.ws-sub-btn.active {
+  background: linear-gradient(135deg, var(--ws-accent), var(--ws-accent-dark)) !important;
+  color: #ffffff !important;
+  opacity: 1;
+  box-shadow: 0 4px 14px var(--ws-accent-glow);
+}
+
+.ws-sub-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   3. BANNER PEMELIHARAAN, BACKUP & FOOTER GLOBAL
+============================================================ */
+.ws-maint-banner,
+.ws-backup-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ws-maint-banner {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+
+.ws-backup-banner {
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+}
+
+.ws-backup-banner button {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ws-accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws-global-footer {
+  margin-top: 28px;
+  padding: 14px 8px 6px;
+  border-top: 1px solid rgba(125, 185, 230, 0.14);
+  text-align: center;
+  font-size: 12px;
+  color: #7ea3c4;
+}
+
+/* ============================================================
+   4. PANEL UTAMA PENGATURAN WEBSITE
+============================================================ */
+#settings-panel {
+  padding: 20px;
+  border-radius: 18px;
+  background: rgba(13, 28, 46, 0.97);
+  border: 1px solid rgba(110, 175, 225, 0.24);
+  margin-bottom: 24px;
+  contain: content;
+}
+
+.ws-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ws-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ws-accent);
+  margin-bottom: 4px;
+}
+
+.ws-header h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fbff;
+}
+
+.ws-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #9dc0da;
+}
+
+.ws-scope-switcher {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(5, 13, 23, 0.85);
+  border: 1px solid rgba(125, 185, 230, 0.24);
+}
+
+.ws-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #9dc0da;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ws-scope-pill.active {
+  background: linear-gradient(135deg, var(--ws-accent), var(--ws-accent-dark));
+  color: #ffffff;
+}
+
+.ws-isolation-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ws-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(125, 185, 230, 0.18);
+}
+
+.ws-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 185, 230, 0.22);
+  background: rgba(8, 19, 32, 0.85);
+  color: #b7d7ee;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ws-tab-btn:hover {
+  border-color: var(--ws-accent);
+  color: #ffffff;
+}
+
+.ws-tab-btn.active {
+  background: linear-gradient(135deg, var(--ws-accent), var(--ws-accent-dark));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 18px var(--ws-accent-glow);
+}
+
+.ws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ws-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(8, 19, 32, 0.88);
+  border: 1px solid rgba(125, 185, 230, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ws-card h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f1f8ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-card h4 i {
+  color: var(--ws-accent);
+}
+
+.ws-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ws-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b7d7ee;
+}
+
+.ws-field small {
+  font-size: 11px;
+  color: #82a7c7;
+  line-height: 1.4;
+}
+
+.ws-field input[type="text"],
+.ws-field input[type="number"],
+.ws-field select,
+.ws-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 185, 230, 0.28);
+  background: rgba(5, 13, 23, 0.94);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.ws-field input:focus,
+.ws-field select:focus,
+.ws-field textarea:focus {
+  border-color: var(--ws-accent);
+  box-shadow: 0 0 0 3px var(--ws-accent-glow);
+}
+
+/* ============================================================
+   5. KOMPONEN CHECKLIST, SHORTCUT, SWATCH & SWITCH
+============================================================ */
+.ws-col-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ws-chk-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(125, 185, 230, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+  color: #dceeff;
+  cursor: pointer;
+}
+
+.ws-chk-pill input {
+  accent-color: var(--ws-accent);
+  width: 15px;
+  height: 15px;
+}
+
+.ws-kbd-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 12px;
+  color: #b7d7ee;
+}
+
+.ws-kbd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ws-kbd-item kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #f8fbff;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ws-logo-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.ws-logo-preview img {
+  max-height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+.ws-logo-preview span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.ws-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 185, 230, 0.25);
+  background: rgba(5, 13, 23, 0.85);
+  color: #dceeff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws-swatch i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ws-swatch.active {
+  border-color: var(--ws-accent);
+  background: var(--ws-accent-glow);
+  color: #ffffff;
+}
+
+.ws-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(125, 185, 230, 0.14);
+}
+
+.ws-toggle-info strong {
+  display: block;
+  font-size: 13px;
+  color: #f1f8ff;
+}
+
+.ws-toggle-info span {
+  font-size: 11.5px;
+  color: #8bb4d3;
+}
+
+.ws-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.ws-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.ws-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.3);
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.ws-slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.16s ease;
+}
+
+.ws-switch input:checked + .ws-slider {
+  background: var(--ws-accent);
+}
+
+.ws-switch input:checked + .ws-slider::before {
+  transform: translateX(20px);
+}
+
+.ws-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 185, 230, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2f1ff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws-btn-sec:hover {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: var(--ws-accent);
+}
+
+.ws-diag-box {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: rgba(4, 11, 20, 0.85);
+  border: 1px dashed rgba(125, 185, 230, 0.25);
+  font-size: 12.5px;
+  color: #b7d7ee;
+  line-height: 1.65;
+}
+
+.ws-save-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--ws-accent-glow);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.ws-save-footer span {
+  font-size: 12px;
+  color: #dceeff;
+}
+
+.ws-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ws-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ws-accent), var(--ws-accent-dark));
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   6. LIGHT MODE OVERRIDES
+============================================================ */
+html[data-theme="light"] .ws-maint-banner {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+html[data-theme="light"] .ws-backup-banner,
+html[data-theme="light"] .ws-isolation-note {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #075985;
+}
+
+html[data-theme="light"] .ws-global-footer {
+  border-top-color: #d7e6f2;
+  color: #5b7892;
+}
+
+html[data-theme="light"] #settings-panel {
+  background: #ffffff;
+  border-color: #cfe0ee;
+}
+
+html[data-theme="light"] .ws-header h2,
+html[data-theme="light"] .ws-card h4,
+html[data-theme="light"] .ws-toggle-info strong {
+  color: #0f2942;
+}
+
+html[data-theme="light"] .ws-header p,
+html[data-theme="light"] .ws-toggle-info span,
+html[data-theme="light"] .ws-save-footer span {
+  color: #476784;
+}
+
+html[data-theme="light"] .ws-card {
+  background: #f8fbff;
+  border-color: #d7e6f2;
+}
+
+html[data-theme="light"] .ws-scope-switcher {
+  background: #eef5fb;
+  border-color: #bfd5e6;
+}
+
+html[data-theme="light"] .ws-scope-pill {
+  color: #335573;
+}
+
+html[data-theme="light"] .ws-scope-pill.active {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .ws-tab-btn,
+html[data-theme="light"] .ws-swatch,
+html[data-theme="light"] .ws-btn-sec,
+html[data-theme="light"] .ws-chk-pill {
+  background: #f1f6fb;
+  border-color: #bfd5e6;
+  color: #173b59;
+}
+
+html[data-theme="light"] .ws-tab-btn.active {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .ws-field label {
+  color: #1e4263;
+}
+
+html[data-theme="light"] .ws-field input,
+html[data-theme="light"] .ws-field select,
+html[data-theme="light"] .ws-field textarea {
+  background: #ffffff;
+  border-color: #bfd5e6;
+  color: #0f2942;
+}
+
+html[data-theme="light"] .ws-diag-box {
+  background: #f1f6fb;
+  color: #335573;
+}
+
+html[data-theme="light"] .ws-kbd-item kbd {
+  color: #0f2942;
+}
+
+/* ============================================================
+   7. RESPONSIVE MOBILE / TABLET
+============================================================ */
+@media (max-width: 860px) {
+  .ws-grid,
+  .ws-col-checklist,
+  .ws-kbd-list {
+    grid-template-columns: 1fr;
+  }
+}

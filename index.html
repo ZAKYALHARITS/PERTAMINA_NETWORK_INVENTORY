@@ -6,10 +6,21 @@
 
     <title>Asset Network Inventory | Pertamina RU II Dumai</title>
 
+    <!-- FAVICON PT PERTAMINA PATRA NIAGA -->
+    <link rel="icon" type="image/png" href="https://thumb.wikimedia.org/wikipedia/id/thumb/c/cf/PT_Pertamina_Patra_Niaga.svg/1280px-PT_Pertamina_Patra_Niaga.svg.png" />
+    <link rel="shortcut icon" type="image/png" href="https://thumb.wikimedia.org/wikipedia/id/thumb/c/cf/PT_Pertamina_Patra_Niaga.svg/1280px-PT_Pertamina_Patra_Niaga.svg.png" />
+    <link rel="apple-touch-icon" href="https://thumb.wikimedia.org/wikipedia/id/thumb/c/cf/PT_Pertamina_Patra_Niaga.svg/1280px-PT_Pertamina_Patra_Niaga.svg.png" />
+
+    <!-- PRECONNECT SERVER & CDN UNTUK PEMANGKASAN LATENSI -->
+    <link rel="dns-prefetch" href="https://script.google.com" />
+    <link rel="preconnect" href="https://script.google.com" crossorigin />
+    <link rel="dns-prefetch" href="https://script.googleusercontent.com" />
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+
     <!-- DEFAULT DARK THEME & DETEKSI ROLE ADMIN SEJAK AWAL -->
     <script>
       (function () {
-        var saved = localStorage.getItem("pertamina-theme");
+        var saved = localStorage.getItem("pertamina-theme") || localStorage.getItem("theme");
         var theme = saved === "light" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", theme);
 
@@ -51,769 +62,15 @@
     <!-- CSS PIE CHART -->
     <link rel="stylesheet" href="css/pie-chart.css" />
 
-    <!-- OVERRIDE TEMA & KONTRAS (WAJIB PALING AKHIR) -->
+    <!-- OVERRIDE TEMA & KONTRAS -->
     <link rel="stylesheet" href="css/theme-contrast-fix.css" />
     <link rel="stylesheet" href="css/theme-final.css" />
 
-    <!-- FUTURISTIC CYBER-HUD UPGRADE (ADMIN & USER) -->
-    <style id="sticky-header-styles">
-      /* =========================================================
-         1. BACKGROUND NEURAL CANVAS & AMBIENT GLOW
-         ========================================================= */
-      body {
-        font-family:
-          "Plus Jakarta Sans",
-          system-ui,
-          -apple-system,
-          sans-serif;
-        background: radial-gradient(circle at 18% 12%, #0a294d 0%, #051326 46%, #020813 100%) !important;
-        min-height: 100vh;
-        position: relative;
-      }
-
-      html[data-theme="light"] body {
-        background: radial-gradient(circle at 18% 12%, #d5e8f8 0%, #eef6fc 50%, #e1eef8 100%) !important;
-      }
-
-      #index-net-canvas {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        pointer-events: none;
-        opacity: 0.55;
-      }
-
-      header.sticky-site-header,
-      .page-subhero,
-      main.wrap {
-        position: relative;
-        z-index: 2;
-      }
-
-      /* CUSTOM SCROLLBAR */
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: rgba(4, 14, 28, 0.55);
-      }
-      ::-webkit-scrollbar-thumb {
-        background: rgba(56, 189, 248, 0.32);
-        border-radius: 999px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: rgba(56, 189, 248, 0.55);
-      }
-
-      /* =========================================================
-         2. VISIBILITAS HEADER USER VS BANNER ATAS ADMIN
-         ========================================================= */
-      html.role-admin header.sticky-site-header,
-      html.role-admin .page-subhero,
-      body.is-admin header.sticky-site-header,
-      body.is-admin .page-subhero,
-      body.admin-mode header.sticky-site-header,
-      body.admin-mode .page-subhero,
-      body.has-sidebar header.sticky-site-header,
-      body.has-sidebar .page-subhero,
-      body.has-admin-sidebar header.sticky-site-header,
-      body.has-admin-sidebar .page-subhero,
-      body:has(#admin-sidebar:not([hidden])) header.sticky-site-header,
-      body:has(#admin-sidebar:not([hidden])) .page-subhero {
-        display: none !important;
-      }
-
-      html.role-admin .admin-sidebar,
-      body:has(#admin-sidebar:not([hidden])) .admin-sidebar {
-        top: 0 !important;
-      }
-
-      /* =========================================================
-         3. ADMIN TOP COMMAND BANNER ("Daftar Monitoring Infrastruktur Jaringan")
-         ========================================================= */
-      .admin-top-banner {
-        display: none;
-      }
-
-      html.role-admin .admin-top-banner,
-      body.is-admin .admin-top-banner,
-      body.admin-mode .admin-top-banner,
-      body.has-sidebar .admin-top-banner,
-      body.has-admin-sidebar .admin-top-banner,
-      body:has(#admin-sidebar:not([hidden])) .admin-top-banner {
-        display: flex !important;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin: 18px 0 18px;
-        padding: 20px 24px;
-        border-radius: 18px;
-        background: linear-gradient(145deg, rgba(8, 25, 46, 0.88), rgba(4, 15, 30, 0.92));
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(56, 189, 248, 0.26);
-        box-shadow:
-          0 16px 38px rgba(0, 0, 0, 0.34),
-          0 0 28px rgba(14, 165, 233, 0.08),
-          inset 0 1px 0 rgba(255, 255, 255, 0.07);
-        position: relative;
-        overflow: hidden;
-      }
-
-      .admin-top-banner::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3.5px;
-        background: linear-gradient(90deg, #006cb7 0%, #006cb7 62%, #ed1b2f 62%, #ed1b2f 82%, #a6ce39 82%, #a6ce39 100%);
-      }
-
-      .admin-top-banner .reticle {
-        position: absolute;
-        width: 12px;
-        height: 12px;
-        border-color: rgba(56, 189, 248, 0.5);
-        border-style: solid;
-        pointer-events: none;
-      }
-      .admin-top-banner .reticle.br {
-        bottom: 10px;
-        right: 10px;
-        border-width: 0 2px 2px 0;
-      }
-      .admin-top-banner .reticle.bl {
-        bottom: 10px;
-        left: 10px;
-        border-width: 0 0 2px 2px;
-      }
-
-      .admin-top-banner-left {
-        min-width: 0;
-      }
-
-      .admin-top-kicker {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        color: #38bdf8;
-        margin-bottom: 6px;
-      }
-
-      .admin-top-kicker .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #38bdf8;
-        box-shadow: 0 0 10px #38bdf8;
-      }
-
-      .admin-top-banner h2 {
-        margin: 0;
-        font-size: clamp(19px, 2.1vw, 24px);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #f3f9ff !important;
-        line-height: 1.24;
-      }
-
-      .admin-top-banner p {
-        margin: 5px 0 0;
-        font-size: 12.5px;
-        color: #9ec0da !important;
-      }
-
-      .admin-top-banner-right {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 9px;
-      }
-
-      .admin-top-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 700;
-        background: rgba(14, 165, 233, 0.14);
-        border: 1px solid rgba(56, 189, 248, 0.34);
-        color: #bae6fd;
-        white-space: nowrap;
-      }
-
-      .admin-top-pill.clock {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 11px;
-        background: rgba(4, 16, 32, 0.75);
-        border-color: rgba(125, 195, 245, 0.24);
-        color: #7dd3fc;
-      }
-
-      .admin-top-pill.live {
-        background: rgba(22, 198, 160, 0.14);
-        border-color: rgba(22, 198, 160, 0.36);
-        color: #5eead4;
-      }
-
-      /* LIGHT MODE UNTUK ADMIN TOP BANNER */
-      html[data-theme="light"] .admin-top-banner {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(242, 248, 253, 0.96)) !important;
-        border-color: #c5dcef !important;
-        box-shadow: 0 10px 28px rgba(15, 45, 75, 0.08) !important;
-      }
-
-      html[data-theme="light"] .admin-top-kicker {
-        color: #006cb7;
-      }
-
-      html[data-theme="light"] .admin-top-banner h2 {
-        color: #0b2640 !important;
-      }
-
-      html[data-theme="light"] .admin-top-banner p {
-        color: #4d6e8a !important;
-      }
-
-      html[data-theme="light"] .admin-top-pill {
-        background: #eaf4fc;
-        border-color: #bfd9ee;
-        color: #0369a1;
-      }
-
-      html[data-theme="light"] .admin-top-pill.clock {
-        background: #f1f7fc;
-        border-color: #c8ddef;
-        color: #0b3963;
-      }
-
-      html[data-theme="light"] .admin-top-pill.live {
-        background: #dcfce7;
-        border-color: #86efac;
-        color: #15803d;
-      }
-
-      /* =========================================================
-         4. FUTURISTIC GLASS CARDS, STATS & TABLES
-         ========================================================= */
-      main.wrap .card,
-      main.wrap .stats article {
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-color: rgba(56, 189, 248, 0.2) !important;
-        box-shadow:
-          0 14px 34px rgba(0, 0, 0, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-        transition:
-          border-color 0.22s ease,
-          transform 0.2s ease,
-          box-shadow 0.22s ease;
-      }
-
-      main.wrap .stats article:hover {
-        border-color: rgba(56, 189, 248, 0.45) !important;
-        transform: translateY(-2px);
-      }
-
-      html[data-theme="light"] main.wrap .card,
-      html[data-theme="light"] main.wrap .stats article {
-        border-color: rgba(2, 132, 199, 0.16) !important;
-        box-shadow: 0 10px 26px rgba(15, 45, 75, 0.06) !important;
-      }
-
-      /* =========================================================
-         5. STICKY HEADER FUTURISTIK UNTUK HALAMAN USER
-         ========================================================= */
-      header.sticky-site-header {
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 950 !important;
-        width: 100%;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: rgba(5, 17, 32, 0.86) !important;
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border-bottom: 1px solid rgba(56, 189, 248, 0.2);
-        transition:
-          background 0.25s ease,
-          box-shadow 0.25s ease,
-          border-color 0.25s ease;
-      }
-
-      header.sticky-site-header.is-scrolled {
-        background: rgba(4, 13, 25, 0.96) !important;
-        border-bottom-color: rgba(56, 189, 248, 0.36);
-        box-shadow:
-          0 14px 34px rgba(0, 0, 0, 0.48),
-          0 0 24px rgba(14, 165, 233, 0.12);
-      }
-
-      header.sticky-site-header .stripe {
-        display: block;
-        width: 100%;
-        height: 4px;
-        background: linear-gradient(90deg, #006cb7 0%, #006cb7 62%, #ed1b2f 62%, #ed1b2f 82%, #a6ce39 82%, #a6ce39 100%) !important;
-      }
-
-      header.sticky-site-header .header-inner {
-        padding-top: 14px;
-        padding-bottom: 14px;
-      }
-
-      header.sticky-site-header .head-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        margin: 0 !important;
-      }
-
-      header.sticky-site-header .org {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 18px;
-        border-radius: 999px;
-        background: rgba(12, 32, 56, 0.85);
-        border: 1px solid rgba(56, 189, 248, 0.28);
-        color: #f2f8ff !important;
-        font-size: 11.5px;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        white-space: nowrap;
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.07),
-          0 4px 14px rgba(0, 0, 0, 0.22);
-        transition:
-          border-color 0.2s ease,
-          background 0.2s ease;
-      }
-
-      header.sticky-site-header .org:hover {
-        border-color: rgba(56, 189, 248, 0.55);
-        background: rgba(16, 42, 72, 0.95);
-      }
-
-      header.sticky-site-header .org-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #38bdf8;
-        box-shadow:
-          0 0 10px #38bdf8,
-          0 0 0 3px rgba(56, 189, 248, 0.22);
-        flex: 0 0 8px;
-      }
-
-      header.sticky-site-header .header-nav-group {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-left: auto;
-      }
-
-      header.sticky-site-header nav#tabs {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 5px;
-        border-radius: 16px;
-        background: rgba(3, 11, 22, 0.82) !important;
-        border: 1px solid rgba(56, 189, 248, 0.2);
-      }
-
-      header.sticky-site-header nav#tabs button {
-        padding: 9px 16px;
-        border: 0;
-        border-radius: 12px;
-        background: transparent !important;
-        color: #dcebf8 !important;
-        font-family: inherit;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-        transition:
-          background 0.2s ease,
-          color 0.2s ease,
-          box-shadow 0.2s ease;
-      }
-
-      header.sticky-site-header nav#tabs button:hover:not(.active) {
-        background: rgba(56, 189, 248, 0.12) !important;
-        color: #ffffff !important;
-      }
-
-      header.sticky-site-header nav#tabs button.active {
-        background: linear-gradient(135deg, #006cb7, #0ea5e9) !important;
-        color: #ffffff !important;
-        box-shadow: 0 4px 16px rgba(14, 165, 233, 0.38);
-      }
-
-      header.sticky-site-header .top-profile {
-        position: relative;
-      }
-
-      header.sticky-site-header .top-profile-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        height: 44px;
-        padding: 0 14px;
-        border-radius: 14px;
-        background: rgba(12, 32, 56, 0.85) !important;
-        border: 1px solid rgba(56, 189, 248, 0.28) !important;
-        color: #e6f3ff !important;
-        font-size: 14px;
-        cursor: pointer;
-        transition:
-          background 0.2s ease,
-          border-color 0.2s ease;
-      }
-
-      header.sticky-site-header .top-profile-toggle:hover {
-        background: rgba(18, 46, 78, 0.95) !important;
-        border-color: rgba(56, 189, 248, 0.55) !important;
-      }
-
-      header.sticky-site-header .top-profile-toggle .bi-chevron-down {
-        font-size: 11px;
-        transition: transform 0.2s ease;
-      }
-
-      header.sticky-site-header .top-profile-toggle[aria-expanded="true"] .bi-chevron-down {
-        transform: rotate(180deg);
-      }
-
-      header.sticky-site-header .top-profile-menu {
-        position: absolute;
-        right: 0;
-        top: calc(100% + 10px);
-        z-index: 1050;
-        min-width: 220px;
-      }
-
-      .page-subhero {
-        padding-top: 22px;
-        padding-bottom: 8px;
-      }
-
-      .page-subhero h1#title {
-        margin: 0;
-        font-size: clamp(21px, 2.4vw, 28px);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #f3f9ff;
-      }
-
-      .page-subhero p {
-        margin: 6px 0 0;
-        font-size: 13px;
-        color: #9ec0da;
-      }
-
-      /* LIGHT MODE UNTUK STICKY HEADER USER */
-      html[data-theme="light"] header.sticky-site-header {
-        background: rgba(255, 255, 255, 0.9) !important;
-        border-bottom-color: #cfe0ee;
-      }
-
-      html[data-theme="light"] header.sticky-site-header.is-scrolled {
-        background: rgba(255, 255, 255, 0.98) !important;
-        box-shadow: 0 10px 26px rgba(15, 45, 75, 0.1);
-      }
-
-      html[data-theme="light"] header.sticky-site-header .org {
-        background: #f1f7fc;
-        border-color: #c6dbee;
-        color: #103250 !important;
-      }
-
-      html[data-theme="light"] header.sticky-site-header .org-dot {
-        background: #0284c7;
-        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
-      }
-
-      html[data-theme="light"] header.sticky-site-header nav#tabs {
-        background: #eaf2f9 !important;
-        border-color: #cfe0ee;
-      }
-
-      html[data-theme="light"] header.sticky-site-header nav#tabs button {
-        color: #284b68 !important;
-      }
-
-      html[data-theme="light"] header.sticky-site-header nav#tabs button:hover:not(.active) {
-        background: rgba(2, 132, 199, 0.1) !important;
-        color: #0b2944 !important;
-      }
-
-      html[data-theme="light"] header.sticky-site-header nav#tabs button.active {
-        background: linear-gradient(135deg, #006cb7, #0284c7) !important;
-        color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(0, 108, 183, 0.28);
-      }
-
-      html[data-theme="light"] header.sticky-site-header .top-profile-toggle {
-        background: #f1f7fc !important;
-        border-color: #c6dbee !important;
-        color: #103250 !important;
-      }
-
-      html[data-theme="light"] .page-subhero h1#title {
-        color: #0d2b45;
-      }
-
-      html[data-theme="light"] .page-subhero p {
-        color: #4d6e8a;
-      }
-
-      @media (max-width: 980px) {
-        header.sticky-site-header .head-top {
-          flex-wrap: wrap;
-          gap: 10px;
-        }
-
-        header.sticky-site-header .org {
-          font-size: 10.5px;
-          padding: 8px 14px;
-        }
-
-        header.sticky-site-header .header-nav-group {
-          width: 100%;
-          justify-content: space-between;
-        }
-
-        header.sticky-site-header nav#tabs {
-          flex: 1;
-          overflow-x: auto;
-          scrollbar-width: none;
-        }
-
-        header.sticky-site-header nav#tabs::-webkit-scrollbar {
-          display: none;
-        }
-
-        header.sticky-site-header nav#tabs button {
-          padding: 8px 12px;
-          font-size: 12px;
-        }
-      }
-
-      /* =========================================================
-         6. SIDEBAR & PROFIL ADMIN FUTURISTIK
-         ========================================================= */
-      .admin-sidebar {
-        background: linear-gradient(180deg, rgba(6, 20, 38, 0.96) 0%, rgba(3, 12, 24, 0.98) 100%) !important;
-        border-right: 1px solid rgba(56, 189, 248, 0.2) !important;
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-      }
-
-      html[data-theme="light"] .admin-sidebar {
-        background: linear-gradient(180deg, #ffffff 0%, #f3f8fd 100%) !important;
-        border-right: 1px solid #cfe0ee !important;
-      }
-
-      .admin-sidebar .side-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding-bottom: 18px;
-      }
-
-      .admin-sidebar .side-mark {
-        font-family: "JetBrains Mono", monospace;
-        box-shadow: 0 0 18px rgba(14, 165, 233, 0.4);
-      }
-
-      .admin-sidebar .side-brand-info {
-        min-width: 0;
-      }
-
-      .admin-sidebar .side-brand-info strong {
-        display: block;
-        color: #f3f9ff !important;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        font-size: 13px;
-      }
-
-      .admin-sidebar .side-brand-info small {
-        display: block;
-        margin-top: 4px;
-        color: #7dd3fc !important;
-        font-size: 11px;
-      }
-
-      html[data-theme="light"] .admin-sidebar .side-brand-info strong {
-        color: #0b2640 !important;
-      }
-
-      html[data-theme="light"] .admin-sidebar .side-brand-info small {
-        color: #0284c7 !important;
-      }
-
-      .admin-sidebar .sidebar-account {
-        position: relative;
-        margin: 14px 0 12px;
-      }
-
-      .admin-sidebar .profile-toggle {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        padding: 10px;
-        border-radius: 13px;
-        background: rgba(14, 165, 233, 0.08);
-        border: 1px solid rgba(56, 189, 248, 0.24);
-        color: #fff;
-        cursor: pointer;
-        transition:
-          border-color 0.2s ease,
-          background 0.2s ease;
-      }
-
-      .admin-sidebar .profile-toggle:hover {
-        border-color: rgba(56, 189, 248, 0.5);
-        background: rgba(14, 165, 233, 0.14);
-      }
-
-      .admin-sidebar .profile-avatar {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 38px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, #0ea5e9, #006cb7);
-        box-shadow: 0 0 14px rgba(14, 165, 233, 0.45);
-        color: #fff;
-      }
-
-      .admin-sidebar .profile-summary {
-        min-width: 0;
-        flex: 1;
-        text-align: left;
-      }
-
-      .admin-sidebar .profile-summary strong {
-        display: block;
-        color: #f1f8ff !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 12px;
-      }
-
-      .admin-sidebar .profile-summary small {
-        display: block;
-        color: #38bdf8 !important;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 10px;
-        margin-top: 3px;
-      }
-
-      html[data-theme="light"] .admin-sidebar .profile-toggle {
-        background: #eef6fc;
-        border-color: #c5dcef;
-      }
-
-      html[data-theme="light"] .admin-sidebar .profile-summary strong {
-        color: #0b2640 !important;
-      }
-
-      html[data-theme="light"] .admin-sidebar .profile-summary small {
-        color: #006cb7 !important;
-      }
-
-      .admin-sidebar .profile-menu {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: calc(100% + 7px);
-        z-index: 100;
-        padding: 9px;
-        border-radius: 13px;
-        background: #0b233b;
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
-      }
-
-      .admin-sidebar .profile-menu[hidden] {
-        display: none !important;
-      }
-
-      .admin-sidebar .profile-email {
-        padding: 8px;
-        margin-bottom: 8px;
-        font-size: 11px;
-        overflow-wrap: anywhere;
-        color: #b8d7ec;
-        border-bottom: 1px solid #ffffff22;
-      }
-
-      .admin-sidebar .profile-menu .sidebar-theme-toggle,
-      .admin-sidebar .profile-menu #profile-logout {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 10px;
-        width: 100%;
-        margin: 0;
-        padding: 11px;
-        border: 0;
-        border-radius: 9px;
-        background: transparent;
-        color: #e5f3ff;
-        font-size: 12px;
-        text-align: left;
-        cursor: pointer;
-      }
-
-      .admin-sidebar .profile-menu #profile-logout {
-        color: #ff9eae;
-      }
-
-      .admin-sidebar .profile-menu .sidebar-theme-toggle:hover,
-      .admin-sidebar .profile-menu #profile-logout:hover {
-        background: rgba(56, 189, 248, 0.14);
-      }
-
-      html[data-theme="light"] .admin-sidebar .profile-menu {
-        background: #fff;
-        border-color: #cbdde9;
-      }
-
-      html[data-theme="light"] .admin-sidebar .profile-menu .profile-email,
-      html[data-theme="light"] .admin-sidebar .profile-menu .sidebar-theme-toggle {
-        color: #173b59;
-      }
-
-      html[data-theme="light"] .admin-sidebar .profile-menu #profile-logout {
-        color: #ad2840;
-      }
-
-      @media (max-width: 950px) {
-        .admin-sidebar .sidebar-account {
-          max-width: 360px;
-        }
-      }
-    </style>
+    <!-- CSS PENGATURAN USER & ADMIN -->
+    <link rel="stylesheet" href="css/settings.css" />
+
+    <!-- CSS FUTURISTIC CYBER-HUD (DIPISAH DARI INDEX.HTML) -->
+    <link rel="stylesheet" href="css/index-hud.css" />
   </head>
 
   <body>
@@ -863,8 +120,8 @@
 
     <main class="wrap">
       <!-- ==========================================
-             SIDEBAR ADMIN
-        ========================================== -->
+           SIDEBAR ADMIN
+      ========================================== -->
       <aside id="admin-sidebar" class="admin-sidebar" hidden>
         <div class="side-brand">
           <span class="side-mark">RU II</span>
@@ -968,8 +225,8 @@
       </aside>
 
       <!-- ==========================================
-             HEADER ATAS KHUSUS ADMIN (CYBER-HUD BANNER)
-        ========================================== -->
+           HEADER ATAS KHUSUS ADMIN (CYBER-HUD BANNER)
+      ========================================== -->
       <section class="admin-top-banner" id="admin-top-banner" aria-label="Header Monitoring Admin">
         <span class="reticle bl" aria-hidden="true"></span>
         <span class="reticle br" aria-hidden="true"></span>
@@ -1000,8 +257,8 @@
       </section>
 
       <!-- ==========================================
-             DASHBOARD UTAMA
-        ========================================== -->
+           DASHBOARD UTAMA
+      ========================================== -->
       <section class="card" id="dashboard-panel" hidden>
         <div class="role-label" id="role-label">DASHBOARD USER • MONITORING</div>
         <div class="role-dashboard-label" id="role-dashboard-label" hidden>Dashboard Pengguna</div>
@@ -1016,8 +273,8 @@
         <div id="installation-progress-panel" class="install-progress-panel"></div>
 
         <!-- ==========================================
-                 DISTRIBUSI & KONDISI
-            ========================================== -->
+             DISTRIBUSI & KONDISI
+        ========================================== -->
         <div class="overview-grid">
           <!-- PIE CHART INTERAKTIF -->
           <div class="distribution-panel">
@@ -1039,8 +296,8 @@
         </div>
 
         <!-- ==========================================
-                 TABEL RINGKASAN
-            ========================================== -->
+             TABEL RINGKASAN
+        ========================================== -->
         <div class="overview-table-panel">
           <div class="overview-table-head">
             <div>
@@ -1075,7 +332,6 @@
                   <th data-col="install">STATUS PEMASANGAN</th>
                 </tr>
               </thead>
-
               <tbody id="overview-body"></tbody>
             </table>
           </div>
@@ -1093,8 +349,8 @@
       </section>
 
       <!-- ==========================================
-             MENU SIDEBAR: PENGATURAN PROGRES PEMASANGAN
-        ========================================== -->
+           MENU SIDEBAR: PENGATURAN PROGRES PEMASANGAN
+      ========================================== -->
       <section class="card feature-panel" id="installation-panel" hidden>
         <div class="install-page-head">
           <div>
@@ -1112,8 +368,8 @@
       </section>
 
       <!-- ==========================================
-             STATISTIK PERANGKAT
-        ========================================== -->
+           STATISTIK PERANGKAT
+      ========================================== -->
       <div class="stats" id="stats-panel">
         <article>
           <small id="total-label"> TOTAL SWITCH </small>
@@ -1144,8 +400,8 @@
       <div id="connection" class="notice">Memeriksa koneksi...</div>
 
       <!-- ==========================================
-             FORM INVENTARIS
-        ========================================== -->
+           FORM INVENTARIS
+      ========================================== -->
       <section class="card" id="form-card">
         <h2 id="form-title">Input data Switch baru</h2>
         <p id="form-desc">Data masuk ke tab Switch</p>
@@ -1162,8 +418,8 @@
       </section>
 
       <!-- ==========================================
-             TABEL INVENTARIS
-        ========================================== -->
+           TABEL INVENTARIS
+      ========================================== -->
       <section class="card" id="inventory-table-panel">
         <div class="row-head">
           <div>
@@ -1226,8 +482,8 @@
       </section>
 
       <!-- ==========================================
-             BERITA ACARA
-        ========================================== -->
+           BERITA ACARA
+      ========================================== -->
       <section class="card ba-panel" id="extra-panel" hidden>
         <div class="ba-heading">
           <div>
@@ -1322,6 +578,11 @@
             <input id="ba-pic" type="text" maxlength="120" placeholder="Nama petugas" required />
           </label>
 
+          <div>
+            <label for="ba-approver">Mengetahui / Penanggung Jawab</label>
+            <input type="text" id="ba-approver" placeholder="Nama penanggung jawab / atasan" />
+          </div>
+
           <label class="ba-notes">
             Keterangan Kegiatan
             <textarea id="ba-notes" rows="3" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea>
@@ -1339,8 +600,8 @@
       </section>
 
       <!-- ==========================================
-             KELOLA PENGGUNA
-        ========================================== -->
+           KELOLA PENGGUNA
+      ========================================== -->
       <section class="card users-panel" id="users-panel" hidden>
         <div class="users-title">
           <div>
@@ -1408,8 +669,8 @@
       </section>
 
       <!-- ==========================================
-             MANAJEMEN GUDANG
-        ========================================== -->
+           MANAJEMEN GUDANG
+      ========================================== -->
       <section class="card feature-panel" id="warehouse-panel" hidden>
         <h2>Manajemen Gudang Perangkat</h2>
         <p>Catat lokasi penyimpanan dan status tindak lanjut perangkat hasil penarikan.</p>
@@ -1462,8 +723,8 @@
       </section>
 
       <!-- ==========================================
-             ANALITIK BULANAN
-        ========================================== -->
+           ANALITIK BULANAN
+      ========================================== -->
       <section class="card feature-panel" id="analytics-panel" hidden>
         <h2>Statistik Penarikan Bulanan</h2>
         <p>Analitik berdasarkan tanggal masuk gudang yang tercatat. Data tanpa tanggal belum dapat dihitung.</p>
@@ -1473,8 +734,8 @@
       </section>
 
       <!-- ==========================================
-             BACKUP DATABASE
-        ========================================== -->
+           BACKUP DATABASE
+      ========================================== -->
       <section class="card feature-panel" id="backups-panel" hidden>
         <h2>Backup Database</h2>
         <p>Buat salinan Spreadsheet ke Google Drive. Hanya Admin yang memiliki izin.</p>
@@ -1521,7 +782,7 @@
 
         // 1. LIVE CLOCK WIB PADA BANNER ADMIN
         function updateAdminClock() {
-          if (!hudClock) return;
+          if (!hudClock || document.hidden) return;
           var now = new Date();
           var hh = String(now.getHours()).padStart(2, "0");
           var mm = String(now.getMinutes()).padStart(2, "0");
@@ -1588,7 +849,7 @@
         syncAdminHeaderVisibility();
         syncScrollHeader();
 
-        // 3. SUBTLE NEURAL NETWORK CANVAS BACKGROUND
+        // 3. SUBTLE NEURAL NETWORK CANVAS BACKGROUND (AUTO-PAUSE SAAT TAB TERSEMBUNYI)
         var canvas = document.getElementById("index-net-canvas");
         if (canvas && canvas.getContext) {
           var ctx = canvas.getContext("2d");
@@ -1600,7 +861,7 @@
             h = canvas.height = window.innerHeight;
           });
 
-          var count = Math.min(44, Math.max(20, Math.floor((w * h) / 34000)));
+          var count = Math.min(36, Math.max(16, Math.floor((w * h) / 42000)));
           var pts = [];
           for (var i = 0; i < count; i++) {
             pts.push({
@@ -1612,7 +873,12 @@
             });
           }
 
+          var maxDistSq = 140 * 140;
           function drawBg() {
+            if (document.hidden) {
+              requestAnimationFrame(drawBg);
+              return;
+            }
             ctx.clearRect(0, 0, w, h);
             var isLight = document.documentElement.getAttribute("data-theme") === "light";
             var rgb = isLight ? "0, 108, 183" : "56, 189, 248";
@@ -1626,9 +892,11 @@
 
               for (var j = i + 1; j < pts.length; j++) {
                 var b = pts[j];
-                var d = Math.hypot(a.x - b.x, a.y - b.y);
-                if (d < 140) {
-                  var alpha = (1 - d / 140) * (isLight ? 0.12 : 0.18);
+                var dx = a.x - b.x;
+                var dy = a.y - b.y;
+                var dSq = dx * dx + dy * dy;
+                if (dSq < maxDistSq) {
+                  var alpha = (1 - Math.sqrt(dSq) / 140) * (isLight ? 0.12 : 0.18);
                   ctx.strokeStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
                   ctx.lineWidth = 1;
                   ctx.beginPath();
@@ -1677,5 +945,7 @@
     <script src="js/users.js"></script>
     <script src="js/features.js"></script>
     <script src="js/sidebar-enhancements.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/settings.js"></script>
   </body>
 </html>
