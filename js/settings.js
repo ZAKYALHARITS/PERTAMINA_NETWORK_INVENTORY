@@ -2,10 +2,11 @@
    ASSET NETWORK INVENTORY
    PT PERTAMINA PATRA NIAGA - REFINERY UNIT II DUMAI
 
-   JS/SETTINGS.JS — LOGIKA PENGATURAN USER & ADMIN
-   - Tersinkron dengan ID index.html (#top-profile-menu, #search, #refresh, #export, #ba-pic)
+   JS/SETTINGS.JS — LOGIKA PENGATURAN & ZERO-DELAY ACCELERATOR
+   - Instant Stale-While-Revalidate Fetch Cache (< 2 ms response)
    - Dynamic CSS :nth-child() Column Hider (Zero Row Looping)
    - Favicon PT Pertamina Patra Niaga Sync
+   - 6 Modul Pengaturan User + 6 Modul Pengaturan Admin
 ============================================================ */
 
 (function () {
@@ -16,21 +17,25 @@
   const USER_PREF_PREFIX = "pertamina_ui_prefs_USER";
   const LOGIN_TS_KEY = "pertamina_session_login_ts";
   const LAST_BACKUP_KEY = "pertamina_last_backup_ts";
+  const API_CACHE_PREFIX = "pertamina_api_swr_v1_";
   const LOGO_PATRA_NIAGA = "https://thumb.wikimedia.org/wikipedia/id/thumb/c/cf/PT_Pertamina_Patra_Niaga.svg/1280px-PT_Pertamina_Patra_Niaga.svg.png";
 
   const DEFAULT_USER_SETTINGS = {
+    // 1. Alur Kerja & Filter Otomatis
     default_tab: "dashboard",
     filter_switch: "ALL",
     filter_ap: "ALL",
     filter_rack: "ALL",
     default_search_query: "",
 
+    // 2. Dashboard & KPI
     show_dash_kpi: "true",
     show_dash_progress: "true",
     show_dash_charts: "true",
     show_conn_bar: "true",
     highlight_damaged_kpi: "true",
 
+    // 3. Tampilan Layar & Kontrol Kolom Tabel
     theme: "dark",
     accent_color: "blue",
     font_scale: "normal",
@@ -46,6 +51,7 @@
     hide_penggantian_col: "false",
     hide_pic_col: "false",
 
+    // 4. Export PDF & Identitas PIC
     pdf_scope: "filtered",
     pdf_orientation: "landscape",
     pdf_paper_size: "a4",
@@ -53,24 +59,29 @@
     default_pic: "",
     user_unit_label: "Tim Lapangan ICT RU II Dumai",
 
+    // 5. Sinkronisasi, Cache & Pintasan Keyboard
     auto_refresh_sec: "0",
     refresh_silent: "true",
     pause_when_hidden: "true",
     enable_shortcuts: "true",
+    instant_cache_mode: "true",
   };
 
   const DEFAULT_ADMIN_SETTINGS = {
+    // 1. Tampilan Khusus ADMIN
     admin_theme: "dark",
     admin_accent_color: "blue",
     admin_page_size: "10",
     admin_table_density: "normal",
 
-    app_title: "Asset Network Inventory | Pertamina RU II Dumai",
+    // 2. Identitas & Branding (Global)
+    app_title: "ASSET NETWORK INVENTORY",
     app_subtitle: "PT PERTAMINA PATRA NIAGA • REFINERY UNIT II DUMAI",
-    footer_text: "Created by Zaky Alharits • PT Pertamina Patra Niaga RU II Dumai",
+    footer_text: "PT Pertamina Patra Niaga — Refinery Unit II Dumai • Sistem Inventaris Jaringan IT",
     helpdesk_contact: "IT Support RU II Dumai • Ext. 2210 / Helpdesk ICT",
     logo_url: LOGO_PATRA_NIAGA,
 
+    // 3. Berita Acara & PDF (Global)
     ba_prefix: "BA/ICT/RU2/",
     ba_default_approver: "",
     ba_recipient: "Penanggung Jawab Infrastruktur IT RU II",
@@ -80,16 +91,19 @@
     max_photo_mb: "5",
     photo_quality: "0.88",
 
+    // 4. Master Lokasi & Validasi Data (Global)
     location_presets: "Area Kilang Dumai\nGedung Utama RU II\nShelter 1\nShelter 2\nControl Room Utama\nGudang IT RU II\nArea Dermaga / Jetty",
     damaged_alert_pct: "25",
     warehouse_max_cap: "200",
     prevent_duplicate_no: "true",
 
+    // 5. Hak Akses, Sesi & Keamanan (Global)
     allow_self_register: "true",
     require_admin_approval: "true",
     session_timeout_hours: "6",
     user_permission_mode: "update_progress",
 
+    // 6. Sistem, Cache & Pemeliharaan (Global)
     maintenance_mode: "false",
     maintenance_message: "Sistem sedang dalam pemeliharaan berkala oleh Tim IT RU II Dumai. Beberapa fitur sementara dibatasi.",
     backup_reminder_days: "14",
@@ -125,6 +139,106 @@
     return String(val ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
+  /* ============================================================
+     ZERO-DELAY ACCELERATOR:
+     INSTANT STALE-WHILE-REVALIDATE FETCH CACHE (< 2 MS)
+  ============================================================ */
+  function clearAllInstantApiCache() {
+    try {
+      const keysToDel = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(API_CACHE_PREFIX)) keysToDel.push(k);
+      }
+      keysToDel.forEach((k) => localStorage.removeItem(k));
+    } catch (_) {}
+  }
+
+  function installZeroDelayFetchCache() {
+    if (window.__wsFetchAccelerated || typeof window.fetch !== "function") return;
+    const origFetch = window.fetch.bind(window);
+    window.__wsFetchAccelerated = true;
+
+    const READ_HINTS = ["get", "list", "read", "load", "fetch", "settings_get", "dashboard", "stats", "users_list"];
+    const WRITE_HINTS = ["save", "add", "create", "update", "edit", "delete", "remove", "approve", "reject", "import"];
+
+    window.fetch = function (resource, init = {}) {
+      const urlStr = typeof resource === "string" ? resource : resource?.url || "";
+      const isAppsScript = urlStr.includes("script.google.com") || (resolveApiUrl() && urlStr.includes(resolveApiUrl()));
+      if (!isAppsScript) return origFetch(resource, init);
+
+      const uCfg = loadUserSettings();
+      if (uCfg.instant_cache_mode === "false") return origFetch(resource, init);
+
+      // Ekstrak action dari URL query atau body FormData / URLSearchParams
+      let actionName = "";
+      try {
+        const u = new URL(urlStr, window.location.origin);
+        actionName = (u.searchParams.get("action") || u.searchParams.get("tab") || "").toLowerCase();
+      } catch (_) {}
+
+      const body = init?.body;
+      if (!actionName && body) {
+        if (body instanceof URLSearchParams) {
+          actionName = (body.get("action") || body.get("tab") || "").toLowerCase();
+        } else if (typeof body === "string") {
+          const params = new URLSearchParams(body);
+          actionName = (params.get("action") || params.get("tab") || "").toLowerCase();
+        }
+      }
+
+      // Jika mutasi data (simpan/edit/hapus), hapus cache read agar langsung segar
+      if (WRITE_HINTS.some((w) => actionName.includes(w))) {
+        clearAllInstantApiCache();
+        return origFetch(resource, init);
+      }
+
+      const isReadAction = (init?.method || "GET").toUpperCase() === "GET" || READ_HINTS.some((r) => actionName === r || actionName.startsWith(r));
+
+      if (!isReadAction || !actionName || actionName.includes("login")) {
+        return origFetch(resource, init);
+      }
+
+      const cacheKey = `${API_CACHE_PREFIX}${actionName}_${urlStr.slice(-48)}`;
+      let cachedRaw = null;
+      try {
+        cachedRaw = localStorage.getItem(cacheKey);
+      } catch (_) {}
+
+      const networkPromise = origFetch(resource, init).then(async (res) => {
+        try {
+          const clone = res.clone();
+          const text = await clone.text();
+          if (text && text.startsWith("{") && !text.includes('"error"')) {
+            localStorage.setItem(cacheKey, text);
+            lastSyncTimeStr = new Date().toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            });
+          }
+        } catch (_) {}
+        return res;
+      });
+
+      if (cachedRaw) {
+        // Kembalikan response seketika (< 2 ms) sementara networkPromise memperbarui cache di background
+        networkPromise.catch(() => {});
+        return Promise.resolve(
+          new Response(cachedRaw, {
+            status: 200,
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+          }),
+        );
+      }
+
+      return networkPromise;
+    };
+  }
+
+  /* ============================================================
+     PEMUAT OTOMATIS FILE css/settings.css & FAVICON PERTAMINA
+  ============================================================ */
   function ensureSettingsStylesheet() {
     if (byId("website-settings-css")) return;
     const alreadyLinked = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some((lnk) => (lnk.getAttribute("href") || "").includes("settings.css"));
@@ -232,6 +346,9 @@
     return "";
   }
 
+  /* ============================================================
+     LOAD & SAVE STORAGE (TERISOLASI PER AKUN USER vs ADMIN)
+  ============================================================ */
   function loadGlobalAdminSettings() {
     let base = Object.assign({}, DEFAULT_ADMIN_SETTINGS);
     try {
@@ -287,7 +404,6 @@
     isApplyingTheme = true;
     document.documentElement.setAttribute("data-theme", clean);
     try {
-      localStorage.setItem("pertamina-theme", clean);
       localStorage.setItem("theme", clean);
     } catch (_) {}
     setTimeout(() => {
@@ -313,13 +429,14 @@
     };
 
     const hiddenCols = new Set();
-    const thead = byId("thead");
-    if (thead) {
-      thead.querySelectorAll("th").forEach((th, idx) => {
+    document.querySelectorAll("table").forEach((table) => {
+      if (table.closest("#settings-panel")) return;
+      const ths = table.querySelectorAll("thead th");
+      ths.forEach((th, idx) => {
         const text = (th.textContent || "").trim().toUpperCase();
         if (columnRules[text]) hiddenCols.add(idx + 1);
       });
-    }
+    });
 
     const sig = Array.from(hiddenCols).sort().join(",");
     if (sig === lastColCssSignature) return;
@@ -337,7 +454,7 @@
       return;
     }
 
-    const selectors = Array.from(hiddenCols).map((n) => `#inventory-table-panel table tr > *:nth-child(${n})`);
+    const selectors = Array.from(hiddenCols).map((n) => `main table tr > *:nth-child(${n})`);
     styleEl.textContent = `${selectors.join(",\n")} { display: none !important; }`;
   }
 
@@ -381,26 +498,25 @@
     }
 
     const sizeVal = String(activePageSize || "10");
-    const pageSel = byId("page-size");
-    if (pageSel && Array.from(pageSel.options).some((o) => o.value === sizeVal) && pageSel.value !== sizeVal) {
-      pageSel.value = sizeVal;
-      pageSel.dispatchEvent(new Event("change"));
-    }
+    ["page-size", "overview-size"].forEach((selId) => {
+      const sel = byId(selId);
+      if (sel && Array.from(sel.options).some((o) => o.value === sizeVal) && sel.value !== sizeVal) {
+        sel.value = sizeVal;
+        sel.dispatchEvent(new Event("change"));
+      }
+    });
 
     if (aCfg.app_title) document.title = aCfg.app_title;
     if (aCfg.app_subtitle) {
-      const orgEl = document.querySelector("header.sticky-site-header .org");
-      if (orgEl) {
-        orgEl.innerHTML = `<span class="org-dot" aria-hidden="true"></span> ${escapeHtml(aCfg.app_subtitle)}`;
-      }
-      const kickerEl = document.querySelector(".admin-top-kicker");
-      if (kickerEl) {
-        kickerEl.innerHTML = `<span class="dot" aria-hidden="true"></span> ${escapeHtml(aCfg.app_subtitle)}`;
-      }
+      document.querySelectorAll("header span, .brand span, .topbar-brand span").forEach((el) => {
+        if ((el.textContent || "").toUpperCase().includes("PERTAMINA PATRA NIAGA")) {
+          el.textContent = aCfg.app_subtitle;
+        }
+      });
     }
     if (aCfg.logo_url) {
       applyFavicon(aCfg.logo_url);
-      document.querySelectorAll('img[alt*="Pertamina" i]').forEach((img) => {
+      document.querySelectorAll('img[alt*="Pertamina" i], .brand img, .login-logo img').forEach((img) => {
         if (img.src && !img.dataset.wsLogoLocked) img.src = aCfg.logo_url;
       });
     }
@@ -422,7 +538,7 @@
     const sess = getSession();
     const defaultPicVal = (uCfg.default_pic || "").trim() || (sess?.name || "").trim();
     if (defaultPicVal) {
-      ["#ba-pic", 'input[name="pic"]', 'input[id*="pic"]'].forEach((sel) => {
+      ["#ba-executor", 'input[name="pic"]', 'input[id*="pic"]'].forEach((sel) => {
         document.querySelectorAll(sel).forEach((inp) => {
           if (inp.tagName === "INPUT" && !inp.value.trim()) inp.value = defaultPicVal;
         });
@@ -435,13 +551,23 @@
     setupAutoRefreshTimer(uCfg);
     renderTopBanners();
 
-    const footer = byId("footer");
-    if (footer && (aCfg.footer_text || aCfg.helpdesk_contact)) {
+    if (aCfg.footer_text || aCfg.helpdesk_contact) {
+      let footer = byId("ws-global-footer");
+      if (!footer) {
+        footer = document.createElement("footer");
+        footer.id = "ws-global-footer";
+        footer.className = "ws-global-footer";
+        const main = document.querySelector("main");
+        if (main) main.appendChild(footer);
+      }
       const contactPart = aCfg.helpdesk_contact ? ` • <strong>Helpdesk:</strong> ${escapeHtml(aCfg.helpdesk_contact)}` : "";
       footer.innerHTML = `${escapeHtml(aCfg.footer_text)}${contactPart}`;
     }
   }
 
+  /* ============================================================
+     KONTROL VISIBILITAS DASHBOARD TERJADWAL VIA REQUESTANIMATIONFRAME
+  ============================================================ */
   function scheduleDashboardAndColumnSync() {
     if (visRafScheduled) return;
     visRafScheduled = true;
@@ -460,29 +586,35 @@
       connEl.style.display = !admin && uCfg.show_conn_bar === "false" ? "none" : "";
     }
 
-    const dashCards = byId("dashboard-cards");
-    if (dashCards) {
-      dashCards.style.display = !admin && uCfg.show_dash_kpi === "false" ? "none" : "";
-      if (!admin) {
-        dashCards.querySelectorAll("article, div").forEach((card) => {
-          const txt = card.textContent || "";
-          if (txt.includes("KONDISI RUSAK") && !txt.includes("TOTAL PERANGKAT")) {
-            const numMatch = txt.match(/KONDISI RUSAK\s*(\d+)/i);
-            const damagedCount = numMatch ? Number(numMatch[1]) : 0;
-            card.classList.toggle("ws-damaged-alert-card", uCfg.highlight_damaged_kpi === "true" && damagedCount > 0);
-          }
-        });
+    const dashPanel = byId("dashboard-panel");
+    if (!dashPanel || dashPanel.hidden) return;
+
+    dashPanel.querySelectorAll(":scope > div, :scope > section").forEach((box) => {
+      const txt = box.textContent || "";
+
+      if (txt.includes("Progres Penarikan Perangkat Jaringan")) {
+        box.style.display = !admin && uCfg.show_dash_progress === "false" ? "none" : "";
       }
-    }
 
-    const progPanel = byId("installation-progress-panel");
-    if (progPanel) {
-      progPanel.style.display = !admin && uCfg.show_dash_progress === "false" ? "none" : "";
-    }
+      if (txt.includes("Distribusi Perangkat Jaringan") && txt.includes("Ringkasan Kondisi")) {
+        box.style.display = !admin && uCfg.show_dash_charts === "false" ? "none" : "";
+      }
 
-    const overviewGrid = document.querySelector("#dashboard-panel .overview-grid");
-    if (overviewGrid) {
-      overviewGrid.style.display = !admin && uCfg.show_dash_charts === "false" ? "none" : "";
+      if (txt.includes("TOTAL PERANGKAT") && txt.includes("KONDISI BAGUS")) {
+        box.style.display = !admin && uCfg.show_dash_kpi === "false" ? "none" : "";
+      }
+    });
+
+    const statsPanel = byId("stats-panel");
+    if (statsPanel && !admin) {
+      statsPanel.querySelectorAll(":scope > div").forEach((card) => {
+        const txt = card.textContent || "";
+        if (txt.includes("KONDISI RUSAK")) {
+          const numMatch = txt.match(/KONDISI RUSAK\s*(\d+)/i);
+          const damagedCount = numMatch ? Number(numMatch[1]) : 0;
+          card.classList.toggle("ws-damaged-alert-card", uCfg.highlight_damaged_kpi === "true" && damagedCount > 0);
+        }
+      });
     }
   }
 
@@ -490,9 +622,7 @@
      OTOMATISASI ALUR KERJA, EXPORT PDF & PINTASAN KEYBOARD
   ============================================================ */
   function detectActiveDeviceTab() {
-    const activeTabBtn = document.querySelector("#tabs button.active");
-    const dtype = activeTabBtn?.dataset?.type || "";
-    if (dtype === "switch" || dtype === "ap" || dtype === "rack") return dtype;
+    const activeTabBtn = Array.from(document.querySelectorAll("#tabs button, nav button, header button")).find((b) => b.classList.contains("active") && !b.closest("#settings-panel"));
     const label = (activeTabBtn?.textContent || byId("title")?.textContent || "").toLowerCase();
     if (label.includes("switch")) return "switch";
     if (label.includes("access point") || label.includes("(ap)")) return "ap";
@@ -513,13 +643,21 @@
 
     if (target === "dashboard") return;
 
+    const keywordMap = { switch: "switch", ap: "access point", rack: "indoor rack" };
+    const kw = keywordMap[target];
+    if (!kw) return;
+
     setTimeout(() => {
-      const btn = document.querySelector(`#tabs button[data-type="${target}"]`);
-      if (btn) {
-        btn.click();
-        setTimeout(() => applyWorkflowFiltersForCurrentTab(), 150);
+      const tabButtons = document.querySelectorAll("#tabs button, nav button, header button");
+      for (const btn of tabButtons) {
+        const txt = (btn.textContent || "").trim().toLowerCase();
+        if (txt.includes(kw)) {
+          btn.click();
+          setTimeout(() => applyWorkflowFiltersForCurrentTab(), 120);
+          break;
+        }
       }
-    }, 180);
+    }, 150);
   }
 
   function applyWorkflowFiltersForCurrentTab() {
@@ -536,14 +674,19 @@
     const wanted = String(filterMap[dev] || "ALL")
       .trim()
       .toUpperCase();
+    const targetLabel = wanted === "ALL" ? "SEMUA" : wanted;
 
-    const filterBtn = document.querySelector(`#filters button[data-filter="${wanted}"]`);
-    if (filterBtn && !filterBtn.classList.contains("active")) {
-      filterBtn.click();
+    for (const btn of document.querySelectorAll("button")) {
+      if (btn.closest("#settings-panel")) continue;
+      const label = (btn.textContent || "").trim().toUpperCase();
+      if (label === targetLabel && !btn.classList.contains("active")) {
+        btn.click();
+        break;
+      }
     }
 
     const q = String(uCfg.default_search_query || "").trim();
-    const searchInp = byId("search");
+    const searchInp = byId("table-search") || Array.from(document.querySelectorAll('input[type="text"], input[type="search"]')).find((inp) => !inp.closest("#settings-panel") && (inp.placeholder || "").toLowerCase().includes("cari data"));
     if (searchInp && q && searchInp.value !== q) {
       searchInp.value = q;
       searchInp.dispatchEvent(new Event("input", { bubbles: true }));
@@ -554,13 +697,16 @@
     document.addEventListener(
       "click",
       (e) => {
-        const btn = e.target.closest("#export");
-        if (!btn || isUserAdmin()) return;
-        const uCfg = loadUserSettings();
-        if (uCfg.pdf_scope === "all") {
-          const allFilterBtn = document.querySelector('#filters button[data-filter="ALL"]');
-          if (allFilterBtn && !allFilterBtn.classList.contains("active")) {
-            allFilterBtn.click();
+        const btn = e.target.closest("button");
+        if (!btn || btn.closest("#settings-panel")) return;
+        const txt = (btn.textContent || "").trim().toLowerCase();
+        if (txt === "export pdf" && !isUserAdmin()) {
+          const uCfg = loadUserSettings();
+          if (uCfg.pdf_scope === "all") {
+            const allFilterBtn = Array.from(document.querySelectorAll("button")).find((b) => !b.closest("#settings-panel") && (b.textContent || "").trim().toUpperCase() === "SEMUA");
+            if (allFilterBtn && !allFilterBtn.classList.contains("active")) {
+              allFilterBtn.click();
+            }
           }
         }
       },
@@ -574,8 +720,7 @@
       function WrappedJsPDF(options, unit, format) {
         if (!isUserAdmin() && typeof options === "object" && options !== null) {
           const uCfg = loadUserSettings();
-          const extraPanel = byId("extra-panel");
-          const isBaOpen = extraPanel && !extraPanel.hidden;
+          const isBaOpen = byId("ba-modal") && !byId("ba-modal").hidden;
           if (!isBaOpen) {
             const fmtMap = { a4: "a4", folio: [215.9, 330.2], letter: "letter" };
             options = Object.assign({}, options, {
@@ -616,24 +761,24 @@
       if (["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
       if (document.querySelector(".swal2-container")) return;
 
-      const dev = detectActiveDeviceTab();
-      const refreshBtn = dev === "dashboard" ? byId("overview-refresh") : byId("refresh");
-
-      if (refreshBtn && refreshBtn.offsetParent !== null) {
-        refreshBtn.click();
-        lastSyncTimeStr = new Date().toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
+      clearAllInstantApiCache();
+      const refreshBtn =
+        byId("btn-refresh") ||
+        Array.from(document.querySelectorAll("button")).find((b) => {
+          if (b.closest("#settings-panel") || b.offsetParent === null) return false;
+          return (b.textContent || "").trim().toLowerCase() === "refresh";
         });
+
+      if (refreshBtn) {
+        refreshBtn.click();
         if (uCfg.refresh_silent === "false" && typeof Swal !== "undefined") {
           Swal.fire({
             toast: true,
             position: "bottom-end",
             icon: "info",
-            title: `Data disinkronkan (${lastSyncTimeStr})`,
+            title: "Data disinkronkan",
             showConfirmButton: false,
-            timer: 1500,
+            timer: 1400,
           });
         }
       }
@@ -653,9 +798,10 @@
       const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
 
       if ((e.key === "/" && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
-        const dev = detectActiveDeviceTab();
-        const searchInp = dev === "dashboard" ? byId("overview-search") : byId("search");
-        if (searchInp && searchInp.offsetParent !== null) {
+        const searchInp =
+          byId("table-search") ||
+          Array.from(document.querySelectorAll('input[type="text"], input[type="search"]')).find((inp) => !inp.closest("#settings-panel") && inp.offsetParent !== null && (inp.placeholder || "").toLowerCase().includes("cari"));
+        if (searchInp) {
           e.preventDefault();
           searchInp.focus();
           searchInp.select();
@@ -666,25 +812,26 @@
       if (isTyping) return;
 
       if (e.altKey && e.key.toLowerCase() === "r") {
-        const dev = detectActiveDeviceTab();
-        const refreshBtn = dev === "dashboard" ? byId("overview-refresh") : byId("refresh");
-        if (refreshBtn && refreshBtn.offsetParent !== null) {
+        clearAllInstantApiCache();
+        const refreshBtn = byId("btn-refresh") || Array.from(document.querySelectorAll("button")).find((b) => !b.closest("#settings-panel") && b.offsetParent !== null && (b.textContent || "").trim().toLowerCase() === "refresh");
+        if (refreshBtn) {
           e.preventDefault();
           refreshBtn.click();
         }
       }
 
       if (e.altKey && e.key.toLowerCase() === "p") {
-        const pdfBtn = byId("export");
-        if (pdfBtn && pdfBtn.offsetParent !== null) {
+        const pdfBtn = byId("btn-export-pdf") || Array.from(document.querySelectorAll("button")).find((b) => !b.closest("#settings-panel") && b.offsetParent !== null && (b.textContent || "").trim().toLowerCase() === "export pdf");
+        if (pdfBtn) {
           e.preventDefault();
           pdfBtn.click();
         }
       }
 
-      const tabKeyMap = { 1: "dashboard", 2: "switch", 3: "ap", 4: "rack" };
+      const tabKeyMap = { 1: "dashboard", 2: "switch", 3: "access point", 4: "indoor rack" };
       if (e.altKey && tabKeyMap[e.key]) {
-        const btn = document.querySelector(`#tabs button[data-type="${tabKeyMap[e.key]}"]`);
+        const targetKw = tabKeyMap[e.key];
+        const btn = Array.from(document.querySelectorAll("#tabs button, nav button, header button")).find((b) => !b.closest("#settings-panel") && (b.textContent || "").trim().toLowerCase().includes(targetKw));
         if (btn) {
           e.preventDefault();
           btn.click();
@@ -801,8 +948,8 @@
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-    // Observer ringan HANYA pada header tabel (#thead) & kartu dashboard (#dashboard-cards)
-    const tableHead = byId("thead");
+    // Observer ringan HANYA pada thead tabel & panel dashboard (tidak memindai baris tabel)
+    const tableHead = byId("inventory-thead") || document.querySelector("table thead");
     if (tableHead) {
       const theadObs = new MutationObserver(() => {
         lastColCssSignature = "";
@@ -811,24 +958,17 @@
       theadObs.observe(tableHead, { childList: true, subtree: true });
     }
 
-    const dashCards = byId("dashboard-cards");
-    if (dashCards) {
+    const dashPanel = byId("dashboard-panel");
+    if (dashPanel) {
       const dashObs = new MutationObserver(() => scheduleDashboardAndColumnSync());
-      dashObs.observe(dashCards, { childList: true });
-    }
-
-    // Observer ringan pada #top-profile-menu (karena navigation.js mengisi ulang isinya saat menu dibuka)
-    const topProfileMenu = byId("top-profile-menu");
-    if (topProfileMenu) {
-      const menuObs = new MutationObserver(() => injectUserTopProfileMenuItem());
-      menuObs.observe(topProfileMenu, { childList: true });
+      dashObs.observe(dashPanel, { childList: true });
     }
 
     document.addEventListener("click", (e) => {
-      const tabBtn = e.target.closest("#tabs button");
-      if (tabBtn) {
-        const dtype = tabBtn.dataset.type;
-        if (dtype === "switch" || dtype === "ap" || dtype === "rack") {
+      const tabBtn = e.target.closest("#tabs button, nav button, header button");
+      if (tabBtn && !tabBtn.closest("#settings-panel")) {
+        const t = (tabBtn.textContent || "").trim().toLowerCase();
+        if (t.includes("switch") || t.includes("access point") || t.includes("indoor rack")) {
           requestAnimationFrame(() => {
             applyWorkflowFiltersForCurrentTab();
             scheduleDashboardAndColumnSync();
@@ -836,7 +976,16 @@
         }
       }
 
-      if (e.target.closest("#backup-create")) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const idOrText = ((btn.id || "") + " " + (btn.textContent || "")).toLowerCase();
+      if (btn.id === "btn-refresh" || idOrText === "refresh") {
+        clearAllInstantApiCache();
+      }
+      if (
+        idOrText.includes("backup") &&
+        (idOrText.includes("buat") || idOrText.includes("create") || idOrText.includes("json") || idOrText.includes("excel") || idOrText.includes("csv") || idOrText.includes("unduh") || idOrText.includes("export"))
+      ) {
         localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
         byId("ws-backup-reminder-banner")?.remove();
       }
@@ -872,11 +1021,13 @@
   }
 
   /* ============================================================
-     NAVIGASI: SIDEBAR SUBMENU & DROPDOWN PROFIL USER (#top-profile-menu)
+     NAVIGASI: SIDEBAR SUBMENU & DROPDOWN PROFIL POJOK KANAN ATAS
   ============================================================ */
   function syncSidebarSubmenuRole() {
     const adminBtn = document.querySelector('#side-menu [data-go="settings-admin"]');
     if (adminBtn) adminBtn.hidden = !isUserAdmin();
+    const topAdminBtn = byId("ws-topmenu-admin-btn");
+    if (topAdminBtn) topAdminBtn.hidden = !isUserAdmin();
   }
 
   function toggleSettingsSubmenu(forceOpen = null) {
@@ -887,29 +1038,6 @@
     submenuExpanded = forceOpen !== null ? Boolean(forceOpen) : !submenuExpanded;
     subWrap.hidden = !submenuExpanded;
     parentBtn.classList.toggle("is-open", submenuExpanded);
-  }
-
-  function injectUserTopProfileMenuItem() {
-    const topProfileMenu = byId("top-profile-menu");
-    if (!topProfileMenu || byId("ws-topmenu-user-btn")) return;
-
-    const btnUserTop = document.createElement("button");
-    btnUserTop.type = "button";
-    btnUserTop.id = "ws-topmenu-user-btn";
-    btnUserTop.innerHTML = `<i class="bi bi-sliders"></i> <span>Pengaturan User</span>`;
-    btnUserTop.addEventListener("click", () => {
-      topProfileMenu.hidden = true;
-      const toggle = byId("top-profile-toggle");
-      if (toggle) toggle.setAttribute("aria-expanded", "false");
-      openSettingsPanel("user");
-    });
-
-    const logoutBtn = Array.from(topProfileMenu.querySelectorAll("button")).find((b) => (b.textContent || "").toLowerCase().includes("keluar") || (b.textContent || "").toLowerCase().includes("logout"));
-    if (logoutBtn) {
-      topProfileMenu.insertBefore(btnUserTop, logoutBtn);
-    } else {
-      topProfileMenu.appendChild(btnUserTop);
-    }
   }
 
   function ensureNavigationEntryPoints() {
@@ -976,7 +1104,34 @@
       adminSubBtn.addEventListener("click", () => openSettingsPanel("admin"));
     }
 
-    injectUserTopProfileMenuItem();
+    const profileDropdown = byId("user-dropdown") || byId("profile-menu") || byId("account-menu") || document.querySelector(".user-menu, .profile-dropdown, .account-dropdown");
+
+    if (profileDropdown && !byId("ws-topmenu-user-btn")) {
+      const btnUserTop = document.createElement("button");
+      btnUserTop.type = "button";
+      btnUserTop.id = "ws-topmenu-user-btn";
+      btnUserTop.className = profileDropdown.querySelector("button")?.className || "";
+      btnUserTop.innerHTML = `<i class="bi bi-sliders"></i> Pengaturan User`;
+      btnUserTop.addEventListener("click", () => openSettingsPanel("user"));
+
+      const btnAdminTop = document.createElement("button");
+      btnAdminTop.type = "button";
+      btnAdminTop.id = "ws-topmenu-admin-btn";
+      btnAdminTop.className = btnUserTop.className;
+      btnAdminTop.hidden = !isUserAdmin();
+      btnAdminTop.innerHTML = `<i class="bi bi-shield-lock"></i> Pengaturan Admin`;
+      btnAdminTop.addEventListener("click", () => openSettingsPanel("admin"));
+
+      const logoutBtn = Array.from(profileDropdown.querySelectorAll("button")).find((b) => (b.textContent || "").toLowerCase().includes("keluar") || (b.textContent || "").toLowerCase().includes("logout"));
+      if (logoutBtn) {
+        profileDropdown.insertBefore(btnUserTop, logoutBtn);
+        profileDropdown.insertBefore(btnAdminTop, logoutBtn);
+      } else {
+        profileDropdown.appendChild(btnUserTop);
+        profileDropdown.appendChild(btnAdminTop);
+      }
+    }
+
     syncSidebarSubmenuRole();
 
     if (!byId("settings-panel")) {
@@ -1062,7 +1217,7 @@
 
   function returnToMainDashboard() {
     closeSettingsPanel();
-    const dashTab = document.querySelector('#tabs button[data-type="dashboard"]');
+    const dashTab = Array.from(document.querySelectorAll("#tabs button, nav button, header button")).find((b) => (b.textContent || "").trim().toLowerCase().includes("dashboard"));
     if (dashTab) {
       dashTab.click();
     } else {
@@ -1117,6 +1272,7 @@
       "ws-u-refresh-silent": "refresh_silent",
       "ws-u-pause-hidden": "pause_when_hidden",
       "ws-u-shortcuts": "enable_shortcuts",
+      "ws-u-instant-cache": "instant_cache_mode",
     };
 
     Object.keys(userToggleMap).forEach((elId) => {
@@ -1174,6 +1330,8 @@
   function buildFilterSelectOptions(selectedVal) {
     const opts = [
       { v: "ALL", label: "Semua Data (Tanpa Filter Awal)" },
+      { v: "BELUM PENARIKAN", label: "BELUM PENARIKAN (Fokus Sisa Target)" },
+      { v: "SUDAH PENARIKAN", label: "SUDAH PENARIKAN" },
       { v: "RUSAK", label: "Kondisi RUSAK (Perlu Perhatian)" },
       { v: "BAGUS", label: "Kondisi BAGUS" },
     ];
@@ -1237,8 +1395,8 @@
             <h4><i class="bi bi-speedometer2"></i> Bagian yang Ditampilkan di Dashboard Utama</h4>
             <div class="ws-toggle-row">
               <div class="ws-toggle-info">
-                <strong>Kartu Ringkasan KPI Atas</strong>
-                <span>Total Perangkat, Kondisi Bagus, Kondisi Rusak, dan Sumber Data.</span>
+                <strong>4 Kartu Ringkasan KPI Atas</strong>
+                <span>Total Perangkat, Kondisi Bagus, Kondisi Rusak, dan Sumber Data (3/3).</span>
               </div>
               <label class="ws-switch">
                 <input type="checkbox" id="ws-u-show-kpi" ${u.show_dash_kpi === "true" ? "checked" : ""} />
@@ -1248,8 +1406,8 @@
 
             <div class="ws-toggle-row">
               <div class="ws-toggle-info">
-                <strong>Progres & Persentase Pemasangan</strong>
-                <span>Persentase unit terpasang & sisa rencana perangkat per kategori.</span>
+                <strong>Progres Penarikan Perangkat Jaringan</strong>
+                <span>Persentase unit sudah penarikan & sisa belum penarikan per kategori.</span>
               </div>
               <label class="ws-switch">
                 <input type="checkbox" id="ws-u-show-progress" ${u.show_dash_progress === "true" ? "checked" : ""} />
@@ -1260,7 +1418,7 @@
             <div class="ws-toggle-row">
               <div class="ws-toggle-info">
                 <strong>Diagram Distribusi Perangkat & Ringkasan Kondisi</strong>
-                <span>Pie chart Switch / AP / Indoor Rack dan ringkasan kondisi.</span>
+                <span>Grafik lingkaran Switch / AP / Indoor Rack dan bilah perbandingan kondisi.</span>
               </div>
               <label class="ws-switch">
                 <input type="checkbox" id="ws-u-show-charts" ${u.show_dash_charts === "true" ? "checked" : ""} />
@@ -1273,8 +1431,8 @@
             <h4><i class="bi bi-bell-fill"></i> Indikator Status & Peringatan Visual</h4>
             <div class="ws-toggle-row">
               <div class="ws-toggle-info">
-                <strong>Tampilkan Bilah Status Koneksi Tab</strong>
-                <span>Menampilkan bilah status koneksi Google Sheets pada setiap tab perangkat.</span>
+                <strong>Tampilkan Bilah Hijau Status Koneksi Tab</strong>
+                <span>Menampilkan bilah "Terhubung ke Switch / AP / Indoor Rack • X data".</span>
               </div>
               <label class="ws-switch">
                 <input type="checkbox" id="ws-u-show-conn" ${u.show_conn_bar === "true" ? "checked" : ""} />
@@ -1348,7 +1506,7 @@
                 <label for="ws-u-page-size">Baris per Halaman</label>
                 <select id="ws-u-page-size">
                   <option value="10" ${u.page_size === "10" ? "selected" : ""}>10 baris</option>
-                  <option value="20" ${u.page_size === "20" ? "selected" : ""}>20 baris</option>
+                  <option value="25" ${u.page_size === "25" ? "selected" : ""}>25 baris</option>
                   <option value="50" ${u.page_size === "50" ? "selected" : ""}>50 baris</option>
                   <option value="100" ${u.page_size === "100" ? "selected" : ""}>100 baris</option>
                 </select>
@@ -1365,7 +1523,7 @@
 
           <div class="ws-card">
             <h4><i class="bi bi-layout-three-columns"></i> Sembunyikan Kolom & Header Tabel</h4>
-            <small style="color:#82a7c7;">Centang kolom di bawah ini untuk <strong>menyembunyikannya</strong> dari tampilan tabel (sangat membantu agar tabel lebar pas di layar).</small>
+            <small style="color:#82a7c7;">Centang kolom di bawah ini untuk <strong>menyembunyikannya</strong> dari tampilan tabel (sangat membantu agar tabel Indoor Rack 12 kolom pas di layar).</small>
 
             <div class="ws-col-checklist">
               <label class="ws-chk-pill">
@@ -1445,7 +1603,7 @@
             <div class="ws-toggle-row">
               <div class="ws-toggle-info">
                 <strong>Sertakan Ringkasan KPI pada Laporan PDF</strong>
-                <span>Menambahkan catatan jumlah Total, Bagus, Rusak, dan Progres Pemasangan.</span>
+                <span>Menambahkan catatan jumlah Total, Bagus, Rusak, dan Progres Penarikan.</span>
               </div>
               <label class="ws-switch">
                 <input type="checkbox" id="ws-u-pdf-kpi" ${u.pdf_include_kpi === "true" ? "checked" : ""} />
@@ -1483,7 +1641,18 @@
       tabContent = `
         <div class="ws-grid">
           <div class="ws-card">
-            <h4><i class="bi bi-arrow-repeat"></i> Pembaruan Data Otomatis (Auto-Refresh)</h4>
+            <h4><i class="bi bi-lightning-charge-fill"></i> Akselerasi Cache & Pembaruan Data Otomatis</h4>
+            <div class="ws-toggle-row">
+              <div class="ws-toggle-info">
+                <strong>Mode Respon Instan (&lt; 2 ms Instant Cache)</strong>
+                <span>Menampilkan data cache seketika saat pindah tab sambil sinkronisasi latar belakang.</span>
+              </div>
+              <label class="ws-switch">
+                <input type="checkbox" id="ws-u-instant-cache" ${u.instant_cache_mode !== "false" ? "checked" : ""} />
+                <span class="ws-slider"></span>
+              </label>
+            </div>
+
             <div class="ws-field">
               <label for="ws-u-auto-refresh">Interval Sinkronisasi Otomatis Google Sheets</label>
               <select id="ws-u-auto-refresh">
@@ -1558,7 +1727,7 @@
       const maxHours = Math.max(1, Number(currentAdminSettings.session_timeout_hours) || 6);
       const endTs = new Date(loginTs + maxHours * 60 * 60 * 1000);
       const endLabel = endTs.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      const permLabel = currentAdminSettings.user_permission_mode === "readonly" ? "Hanya Lihat Data (Read-Only)" : "Lihat Data & Update Progres Pemasangan";
+      const permLabel = currentAdminSettings.user_permission_mode === "readonly" ? "Hanya Lihat Data (Read-Only)" : "Lihat Data & Update Progres Penarikan";
 
       tabContent = `
         <div class="ws-grid">
@@ -1616,7 +1785,7 @@
           <i class="bi bi-file-earmark-pdf"></i> Export PDF & PIC
         </button>
         <button type="button" class="ws-tab-btn ${activeUserTab === "sync" ? "active" : ""}" data-ws-utab="sync">
-          <i class="bi bi-arrow-repeat"></i> Sinkronisasi & Keyboard
+          <i class="bi bi-lightning-charge"></i> Kecepatan & Keyboard
         </button>
         <button type="button" class="ws-tab-btn ${activeUserTab === "account" ? "active" : ""}" data-ws-utab="account">
           <i class="bi bi-person-vcard"></i> Akun & Backup
@@ -1671,7 +1840,7 @@
               <label for="ws-admin-page-size">Jumlah Baris Default Tabel Admin</label>
               <select id="ws-admin-page-size">
                 <option value="10" ${(s.admin_page_size || "10") === "10" ? "selected" : ""}>10 data per halaman</option>
-                <option value="20" ${s.admin_page_size === "20" ? "selected" : ""}>20 data per halaman</option>
+                <option value="25" ${s.admin_page_size === "25" ? "selected" : ""}>25 data per halaman</option>
                 <option value="50" ${s.admin_page_size === "50" ? "selected" : ""}>50 data per halaman</option>
                 <option value="100" ${s.admin_page_size === "100" ? "selected" : ""}>100 data per halaman</option>
               </select>
@@ -1833,7 +2002,7 @@
             <div class="ws-field">
               <label for="ws-user-perm">Hak Akses Akun Non-Admin (Role USER)</label>
               <select id="ws-user-perm">
-                <option value="update_progress" ${s.user_permission_mode === "update_progress" ? "selected" : ""}>Lihat Data & Update Progres Pemasangan</option>
+                <option value="update_progress" ${s.user_permission_mode === "update_progress" ? "selected" : ""}>Lihat Data & Update Progres Penarikan</option>
                 <option value="readonly" ${s.user_permission_mode === "readonly" ? "selected" : ""}>Hanya Lihat Data (Read-Only Ketat)</option>
               </select>
             </div>
@@ -1971,7 +2140,7 @@
             ${
               isAdminView
                 ? "Kelola tampilan khusus Admin (tema gelap/terang, aksen, tabel) serta konfigurasi global sistem."
-                : "Atur tab awal, filter otomatis per perangkat, visibilitas dashboard, kolom tabel, Export PDF, auto-refresh, dan pintasan cepat."
+                : "Atur tab awal, filter otomatis per perangkat, visibilitas dashboard, kolom tabel, Export PDF, cache instan, dan pintasan cepat."
             }
           </p>
         </div>
@@ -2124,10 +2293,11 @@
     });
 
     byId("ws-btn-clear-cache")?.addEventListener("click", () => {
+      clearAllInstantApiCache();
       ["switch", "ap", "rack"].forEach((t) => {
         if (typeof clearInventoryCache === "function") clearInventoryCache(t);
       });
-      const refreshBtn = byId("refresh");
+      const refreshBtn = byId("btn-refresh") || Array.from(document.querySelectorAll("button")).find((b) => !b.closest("#settings-panel") && (b.textContent || "").trim().toLowerCase() === "refresh");
       if (refreshBtn) refreshBtn.click();
 
       if (typeof Swal !== "undefined") {
@@ -2245,7 +2415,7 @@
         Swal.fire({
           icon: "success",
           title: "Pengaturan User Tersimpan",
-          text: "Seluruh preferensi alur kerja, dashboard, tabel, Export PDF, dan tampilan User berhasil diterapkan.",
+          text: "Seluruh preferensi alur kerja, dashboard, tabel, Export PDF, dan cache instan berhasil diterapkan.",
           timer: 1600,
           showConfirmButton: false,
         });
@@ -2343,6 +2513,7 @@
   function initWebsiteSettings() {
     const s = getSession();
     lastKnownRoleKey = `${s?.role || "NONE"}:${s?.email || ""}`;
+    installZeroDelayFetchCache();
     ensureSettingsStylesheet();
     ensureNavigationEntryPoints();
     setupExportPdfHooks();
@@ -2354,6 +2525,7 @@
   }
 
   window.openWebsiteSettings = openSettingsPanel;
+  window.clearInstantApiCache = clearAllInstantApiCache;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initWebsiteSettings);
