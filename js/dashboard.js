@@ -133,17 +133,23 @@ function dashboardInstallStatus(row) {
     .trim()
     .toUpperCase();
 
-  const isDone = raw === "SUDAH PENARIKAN" || raw === "SUDAH PENARIKKAN" || raw === "TERPASANG" || raw === "SUDAH TERPASANG";
+  const isDone = raw === "SUDAH PENARIKAN" || raw === "SUDAH PENARIKKAN" || raw === "TERPASANG" || raw === "SUDAH TERPASANG" || raw === "INSTALLED";
 
   return isDone ? STATUS_PENARIKAN_DONE : STATUS_PENARIKAN_PENDING;
 }
 
 function detectDashboardAdmin(results) {
   const sess = getStoredInventorySession();
-  if (sess?.role) return String(sess.role).toUpperCase() === "ADMIN";
+  if (sess?.role) {
+    overviewState.role = String(sess.role).toUpperCase();
+    return overviewState.role === "ADMIN";
+  }
 
   const fromApi = results?.find((r) => r.role)?.role;
-  if (fromApi) return String(fromApi).toUpperCase() === "ADMIN";
+  if (fromApi) {
+    overviewState.role = String(fromApi).toUpperCase();
+    return overviewState.role === "ADMIN";
+  }
 
   const roleText = (dashEl("profile-role")?.textContent || dashEl("account-role")?.textContent || dashEl("role-label")?.textContent || "").trim().toUpperCase();
 
@@ -174,7 +180,9 @@ function computeDashboardInstallation(results, serverSummary = null) {
     const totalTarget = tercatatSheet + tambahanRencana;
 
     const sheetDone = rows.filter((r) => dashboardInstallStatus(r) === STATUS_PENARIKAN_DONE).length;
-    let sudahPenarikan = srv.terpasang !== undefined && srv.terpasang !== null && tambahanRencana > 0 ? Math.max(Number(srv.terpasang), sheetDone) : sheetDone;
+    const serverDoneRaw = srv.sudah_penarikan !== undefined && srv.sudah_penarikan !== null ? Number(srv.sudah_penarikan) : srv.terpasang !== undefined && srv.terpasang !== null ? Number(srv.terpasang) : null;
+
+    let sudahPenarikan = serverDoneRaw !== null && Number.isFinite(serverDoneRaw) ? Math.max(serverDoneRaw, sheetDone) : sheetDone;
     sudahPenarikan = Math.max(0, Math.min(sudahPenarikan, totalTarget));
 
     const belumPenarikan = Math.max(0, totalTarget - sudahPenarikan);
@@ -1347,13 +1355,15 @@ async function loadAllThreeSheets(force = false) {
   if (mgrRefreshBtn) mgrRefreshBtn.disabled = true;
 
   const requestId = ++overviewState.sequence;
+  const forceFresh = force || !overviewState.initialized;
 
   try {
     const serverSummary = {};
-    const results = await Promise.all(
-      DASHBOARD_TYPES.map(async (type) => {
+    const [liveSummaryRes, ...results] = await Promise.all([
+      postInventoryAction({ action: "installation_summary" }).catch(() => null),
+      ...DASHBOARD_TYPES.map(async (type) => {
         try {
-          const response = await cachedInventoryRead(type, { force });
+          const response = await cachedInventoryRead(type, { force: forceFresh });
 
           if (response.status !== "success" || response.type !== type || response.sheetName !== DEVICE_CONFIG[type].label) {
             throw new Error(response.message || "Respons tab tidak sesuai.");
@@ -1380,9 +1390,20 @@ async function loadAllThreeSheets(force = false) {
           };
         }
       }),
-    );
+    ]);
 
     if (requestId !== overviewState.sequence) return;
+
+    if (liveSummaryRes?.role) {
+      overviewState.role = String(liveSummaryRes.role).toUpperCase();
+    }
+    if (liveSummaryRes?.summary) {
+      DASHBOARD_TYPES.forEach((t) => {
+        if (liveSummaryRes.summary[t]) {
+          serverSummary[t] = liveSummaryRes.summary[t];
+        }
+      });
+    }
 
     const allFailed = results.every((result) => result.error);
     if (allFailed && overviewState.initialized) return;
